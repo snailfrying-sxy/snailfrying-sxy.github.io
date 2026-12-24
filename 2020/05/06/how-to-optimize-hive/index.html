@@ -2,15 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>how to optimize hive · Snail Life</title>
-<meta name="description" content="how to optimize hive hive tutorial https://cwiki.apache.org/confluence/display/Hive/Tutorial Hive SQL的编译过程 https://tech.meituan.com/2014/02/12/hive-sql-to-mapreduce.…">
+<meta name="description" content="how to optimize hive hive tutorial https://cwiki.apache.org/confluence/display/Hive/Tutorial Hive SQL的编译过程 https://tech.meituan.com/2014/02/12/hive-sq…">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2020/05/06/how-to-optimize-hive/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="how to optimize hive · Snail Life">
+<meta property="og:description" content="how to optimize hive hive tutorial https://cwiki.apache.org/confluence/display/Hive/Tutorial Hive SQL的编译过程 https://tech.meituan.com/2014/02/12/hive-sq…">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2020/05/06/how-to-optimize-hive/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="how to optimize hive · Snail Life">
+<meta name="twitter:description" content="how to optimize hive hive tutorial https://cwiki.apache.org/confluence/display/Hive/Tutorial Hive SQL的编译过程 https://tech.meituan.com/2014/02/12/hive-sq…">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"how to optimize hive · Snail Life","url":"https://snailfrying-sxy.github.io/2020/05/06/how-to-optimize-hive/","description":"how to optimize hive hive tutorial https://cwiki.apache.org/confluence/display/Hive/Tutorial Hive SQL的编译过程 https://tech.meituan.com/2014/02/12/hive-sq…","headline":"how to optimize hive","datePublished":"2020-05-06T01:18:01.000Z","dateModified":"2020-05-06T01:36:07.625Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2020/05/06/how-to-optimize-hive/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"sql","item":"https://snailfrying-sxy.github.io/categories/sql/"},{"@type":"ListItem","position":3,"name":"how to optimize hive","item":"https://snailfrying-sxy.github.io/2020/05/06/how-to-optimize-hive/"}]}</script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
@@ -18,10 +31,10 @@
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
 <main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2020-05-06T01:18:01.000Z">2020-05-06</time> <span class="meta-divider">/</span> <a class="" href="/categories/sql/">sql</a></div><h1 class="article-title">how to optimize hive</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <hr>
 <h3 id="how-to-optimize-hive"><a href="#how-to-optimize-hive" class="headerlink" title="how to optimize hive"></a>how to optimize hive</h3><ul>
 <li><p>hive tutorial</p>
@@ -104,19 +117,9 @@
 </li>
 </ul>
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/hive/">hive</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/03/08/chapter16-sort-algorithm/">chapter16-sort-algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/05/06/how-to-optimize-sql/">how to optimize sql</a></div></nav></div></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/hive/">hive</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/03/08/chapter16-sort-algorithm/">chapter16-sort-algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/05/06/how-to-optimize-sql/">how to optimize sql</a></div></nav></div></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

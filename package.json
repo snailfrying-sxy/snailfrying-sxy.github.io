@@ -1,0 +1,12 @@
+{
+  "name": "snail-life",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Recovered Snail Life static blog and SEO practice project",
+  "scripts": {
+    "build": "python scripts/site.py build",
+    "check": "python scripts/site.py check",
+    "dev": "python scripts/site.py serve",
+    "publish-site": "python scripts/site.py publish"
+  }
+}

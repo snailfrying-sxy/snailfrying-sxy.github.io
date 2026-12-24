@@ -2,15 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>vim技巧 · Snail Life</title>
-<meta name="description" content="shell脚本案列大全 shell系列教程 goole-shell开发规范 1.vim总结技巧vim键盘图">
+<meta name="description" content="除了上面简易范例的 i, Esc, :wq 之外，其实 vim 还有非常多的按键可以使用。">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2019/11/09/vim%E6%8A%80%E5%B7%A7/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="vim技巧 · Snail Life">
+<meta property="og:description" content="除了上面简易范例的 i, Esc, :wq 之外，其实 vim 还有非常多的按键可以使用。">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2019/11/09/vim%E6%8A%80%E5%B7%A7/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vim技巧 · Snail Life">
+<meta name="twitter:description" content="除了上面简易范例的 i, Esc, :wq 之外，其实 vim 还有非常多的按键可以使用。">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-<link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"vim技巧 · Snail Life","url":"https://snailfrying-sxy.github.io/2019/11/09/vim%E6%8A%80%E5%B7%A7/","description":"除了上面简易范例的 i, Esc, :wq 之外，其实 vim 还有非常多的按键可以使用。","headline":"vim技巧","datePublished":"2019-11-09T06:38:42.000Z","dateModified":"2019-11-11T02:32:53.971Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/11/09/vim%E6%8A%80%E5%B7%A7/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"巧技","item":"https://snailfrying-sxy.github.io/categories/%E5%B7%A7%E6%8A%80/"},{"@type":"ListItem","position":3,"name":"vim技巧","item":"https://snailfrying-sxy.github.io/2019/11/09/vim%E6%8A%80%E5%B7%A7/"}]}</script><link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
@@ -18,10 +31,10 @@
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
 <main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-09T06:38:42.000Z">2019-11-09</time> <span class="meta-divider">/</span> <a class="" href="/categories/%E5%B7%A7%E6%8A%80/">巧技</a></div><h1 class="article-title">vim技巧</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <hr>
 <p><a href="https://github.com/fengyuhetao/shell" target="_blank" rel="noopener">shell脚本案列大全</a></p>
 <p><a href="https://tinylab.org/open-shell-book/" target="_blank" rel="noopener">shell系列教程</a></p>
@@ -347,19 +360,9 @@
 <h3 id="vim巧技"><a href="#vim%E5%B7%A7%E6%8A%80" class="headerlink" title="vim巧技"></a>vim巧技</h3><h5 id="1-vim替换总结"><a href="#1-vim%E6%9B%BF%E6%8D%A2%E6%80%BB%E7%BB%93" class="headerlink" title="1.vim替换总结"></a>1.vim替换总结</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">vim替换 总结 </span><br><span class="line">§vi test.sh 文本:no pain,no gain:n行 </span><br><span class="line">1.全局</span><br><span class="line">:%s/source_pattern/target_pattern/g :/g 表示所有匹配串</span><br><span class="line"></span><br><span class="line">如想把所有的pain换成gain，那么:%s/pain/gain/g就可以了。</span><br><span class="line">2.局部</span><br><span class="line">：s/gain/pain/ 替换当前行第一个 gain 为 pain</span><br><span class="line">：s/gain/pain/g 替换当前行所有 gain 为 pain</span><br><span class="line">：n，$s/gain/pain/ 替换第 n 行开始到最后一行中每一行的第一个 gain 为 pain</span><br><span class="line">：n，$s/gain/pain/g 替换第 n 行开始到最后一行中每一行所有 gain 为 pain</span><br><span class="line">n 为数字，若 n 为 .，表示从当前行开始到最后一行</span><br><span class="line">：%s/gain/pain/（等同于 ：g/gain/s//pain/） 替换每一行的第一个 gain 为 pain</span><br><span class="line">：%s/gain/pain/g（等同于 ：g/gain/s//pain/g） 替换每一行中所有 gain 为 pain</span><br><span class="line"></span><br><span class="line">可以使用 # 作为分隔符，此时中间出现的 / 不会作为分隔符</span><br><span class="line">：s#gain/#pain/# 替换当前行第一个 gain/ 为 pain/</span><br><span class="line">：%s /home/etc/ /snail/life/ （使用 来 替换 / ）： /home/etc/替换成/snail/life/</span><br><span class="line"></span><br><span class="line">：s/str1/str2/ 用字符串 str2 替换行中首次出现的字符串 str1</span><br><span class="line">：s/str1/str2/g 用字符串 str2 替换行中所有出现的字符串 str1</span><br><span class="line">：§，$ s/str1/str2/g 用字符串 str2 替换正文当前行到末尾所有出现的字符串 str1</span><br><span class="line">：1，$ s/str1/str2/g 用字符串 str2 替换正文中所有出现的字符串 str1</span><br><span class="line">：g/str1/s//str2/g 功能同上</span><br><span class="line">从上述替换命令可以看到：g 放在命令末尾，表示对搜索字符串的每次出现进行替换；不加 g，表示只对搜索</span><br><span class="line">字符串的首次出现进行替换；g 放在命令开头，表示对正文中所有包含搜索字符串的行进行替换操作§</span><br></pre></td></tr></table></figure>
 
 <!--more-->
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/vim/">vim</a><a class="topic" href="/tags/linux/">linux</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/09/hive-%E8%84%9A%E6%9C%AC%E7%94%A8%E6%88%B7-and-beeline/">hive 脚本用户 and beeline</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/15/statistics-algorithms-learning/">statistics algorithms learning</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#1-vim%E6%80%BB%E7%BB%93%E6%8A%80%E5%B7%A7">1.vim总结技巧</a><a class="" href="#vim%E9%94%AE%E7%9B%98%E5%9B%BE">vim键盘图</a><a class="" href="#vi-vim-%E6%8C%89%E9%94%AE%E8%AF%B4%E6%98%8E">vi/vim 按键说明</a><a class="" href="#%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%80%E8%88%AC%E6%A8%A1%E5%BC%8F%E5%8F%AF%E7%94%A8%E7%9A%84%E5%85%89%E6%A0%87%E7%A7%BB%E5%8A%A8%E3%80%81%E5%A4%8D%E5%88%B6%E7%B2%98%E8%B4%B4%E3%80%81%E6%90%9C%E7%B4%A2%E6%9B%BF%E6%8D%A2%E7%AD%89">第一部分：一般模式可用的光标移动、复制粘贴、搜索替换等</a><a class="" href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%80%E8%88%AC%E6%A8%A1%E5%BC%8F%E5%88%87%E6%8D%A2%E5%88%B0%E7%BC%96%E8%BE%91%E6%A8%A1%E5%BC%8F%E7%9A%84%E5%8F%AF%E7%94%A8%E7%9A%84%E6%8C%89%E9%92%AE%E8%AF%B4%E6%98%8E">第二部分：一般模式切换到编辑模式的可用的按钮说明</a><a class="" href="#%E7%AC%AC%E4%B8%89%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%80%E8%88%AC%E6%A8%A1%E5%BC%8F%E5%88%87%E6%8D%A2%E5%88%B0%E6%8C%87%E4%BB%A4%E8%A1%8C%E6%A8%A1%E5%BC%8F%E7%9A%84%E5%8F%AF%E7%94%A8%E7%9A%84%E6%8C%89%E9%92%AE%E8%AF%B4%E6%98%8E">第三部分：一般模式切换到指令行模式的可用的按钮说明</a><a class="" href="#vim%E5%B7%A7%E6%8A%80">vim巧技</a><a class="" href="#1-vim%E6%9B%BF%E6%8D%A2%E6%80%BB%E7%BB%93">1.vim替换总结</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/vim/">vim</a><a class="topic" href="/tags/linux/">linux</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/09/hive-%E8%84%9A%E6%9C%AC%E7%94%A8%E6%88%B7-and-beeline/">hive 脚本用户 and beeline</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/15/statistics-algorithms-learning/">statistics algorithms learning</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#1-vim%E6%80%BB%E7%BB%93%E6%8A%80%E5%B7%A7">1.vim总结技巧</a><a href="#vim%E9%94%AE%E7%9B%98%E5%9B%BE">vim键盘图</a><a href="#vi-vim-%E6%8C%89%E9%94%AE%E8%AF%B4%E6%98%8E">vi/vim 按键说明</a><a href="#%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%80%E8%88%AC%E6%A8%A1%E5%BC%8F%E5%8F%AF%E7%94%A8%E7%9A%84%E5%85%89%E6%A0%87%E7%A7%BB%E5%8A%A8%E3%80%81%E5%A4%8D%E5%88%B6%E7%B2%98%E8%B4%B4%E3%80%81%E6%90%9C%E7%B4%A2%E6%9B%BF%E6%8D%A2%E7%AD%89">第一部分：一般模式可用的光标移动、复制粘贴、搜索替换等</a><a href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%80%E8%88%AC%E6%A8%A1%E5%BC%8F%E5%88%87%E6%8D%A2%E5%88%B0%E7%BC%96%E8%BE%91%E6%A8%A1%E5%BC%8F%E7%9A%84%E5%8F%AF%E7%94%A8%E7%9A%84%E6%8C%89%E9%92%AE%E8%AF%B4%E6%98%8E">第二部分：一般模式切换到编辑模式的可用的按钮说明</a><a href="#%E7%AC%AC%E4%B8%89%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%80%E8%88%AC%E6%A8%A1%E5%BC%8F%E5%88%87%E6%8D%A2%E5%88%B0%E6%8C%87%E4%BB%A4%E8%A1%8C%E6%A8%A1%E5%BC%8F%E7%9A%84%E5%8F%AF%E7%94%A8%E7%9A%84%E6%8C%89%E9%92%AE%E8%AF%B4%E6%98%8E">第三部分：一般模式切换到指令行模式的可用的按钮说明</a><a href="#vim%E5%B7%A7%E6%8A%80">vim巧技</a><a href="#1-vim%E6%9B%BF%E6%8D%A2%E6%80%BB%E7%BB%93">1.vim替换总结</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

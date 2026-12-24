@@ -2,15 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>chapter12-partition-algorithm · Snail Life</title>
-<meta name="description" content="chapter12-partition-algorithm[TOC]">
+<meta name="description" content="chapter12-partition-algorithm 分治算法1. 给表达式加括号Leetcode / 力扣 123456789101112131415161718192021222324252627282930313233def diffWaysToCompute(input): # 又题意…">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2020/02/28/chapter12-partition-algorithm/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="chapter12-partition-algorithm · Snail Life">
+<meta property="og:description" content="chapter12-partition-algorithm 分治算法1. 给表达式加括号Leetcode / 力扣 123456789101112131415161718192021222324252627282930313233def diffWaysToCompute(input): # 又题意…">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2020/02/28/chapter12-partition-algorithm/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="chapter12-partition-algorithm · Snail Life">
+<meta name="twitter:description" content="chapter12-partition-algorithm 分治算法1. 给表达式加括号Leetcode / 力扣 123456789101112131415161718192021222324252627282930313233def diffWaysToCompute(input): # 又题意…">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"chapter12-partition-algorithm · Snail Life","url":"https://snailfrying-sxy.github.io/2020/02/28/chapter12-partition-algorithm/","description":"chapter12-partition-algorithm 分治算法1. 给表达式加括号Leetcode / 力扣 123456789101112131415161718192021222324252627282930313233def diffWaysToCompute(input): # 又题意…","headline":"chapter12-partition-algorithm","datePublished":"2020-02-28T08:02:16.000Z","dateModified":"2020-02-29T11:56:53.703Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2020/02/28/chapter12-partition-algorithm/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"leetcode","item":"https://snailfrying-sxy.github.io/categories/leetcode/"},{"@type":"ListItem","position":3,"name":"chapter12-partition-algorithm","item":"https://snailfrying-sxy.github.io/2020/02/28/chapter12-partition-algorithm/"}]}</script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
@@ -18,10 +31,10 @@
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
 <main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2020-02-28T08:02:16.000Z">2020-02-28</time> <span class="meta-divider">/</span> <a class="" href="/categories/leetcode/">leetcode</a></div><h1 class="article-title">chapter12-partition-algorithm</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <h3 id="chapter12-partition-algorithm"><a href="#chapter12-partition-algorithm" class="headerlink" title="chapter12-partition-algorithm"></a>chapter12-partition-algorithm</h3><p>[TOC]</p>
 <a id="more"></a>
 
@@ -32,19 +45,9 @@
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">TreeNode</span>:</span></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">__init__</span><span class="params">(self, x)</span>:</span></span><br><span class="line">        self.val = x</span><br><span class="line">        self.left = <span class="literal">None</span></span><br><span class="line">        self.right = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">generateTrees</span><span class="params">(n)</span>:</span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">generateSubTree</span><span class="params">(s, e)</span>:</span></span><br><span class="line">        ways = []</span><br><span class="line">        <span class="keyword">if</span> s &gt; e:</span><br><span class="line">            ways.append(<span class="literal">None</span>)</span><br><span class="line">            <span class="keyword">return</span> ways</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> range(s, e+<span class="number">1</span>):</span><br><span class="line">            leftSubTrees = generateSubTree(s, i<span class="number">-1</span>)</span><br><span class="line">            rightSubTrees = generateSubTree(i + <span class="number">1</span>, e)</span><br><span class="line">            <span class="keyword">for</span> l <span class="keyword">in</span> leftSubTrees:</span><br><span class="line">                <span class="keyword">for</span> r <span class="keyword">in</span> rightSubTrees:</span><br><span class="line">                    root = TreeNode(i)</span><br><span class="line">                    root.left = l</span><br><span class="line">                    root.right = r</span><br><span class="line">                    ways.append(root)</span><br><span class="line">        <span class="keyword">return</span> ways</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">generateSubTrees2</span><span class="params">(nums, left, right)</span>:</span></span><br><span class="line">        <span class="keyword">if</span> left &gt; right:</span><br><span class="line">            <span class="keyword">return</span></span><br><span class="line">        mid = left + (right - left)</span><br><span class="line">        root = TreeNode(nums[mid])</span><br><span class="line">        root.left = generateSubTrees2(nums, left, mid - <span class="number">1</span>)</span><br><span class="line">        root.right = generateSubTrees2(nums, mid + <span class="number">1</span>, right)</span><br><span class="line">        <span class="keyword">return</span> root</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> n &lt; <span class="number">1</span>:</span><br><span class="line">        <span class="keyword">return</span> []</span><br><span class="line">    <span class="comment"># return generateSubTree(1, n)</span></span><br><span class="line">    <span class="keyword">return</span> generateSubTrees2([i <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, n+<span class="number">1</span>)], <span class="number">0</span>, n<span class="number">-1</span>)</span><br><span class="line">print(generateTrees(<span class="number">3</span>))</span><br></pre></td></tr></table></figure>
 
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/python/">python</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/02/28/chapter11-search-algorithm/">chapter11-search-algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/02/28/chapter13-hashTable-algorithm/">chapter13-hashTable-algorithm</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#chapter12-partition-algorithm">chapter12-partition-algorithm</a><a class="" href="#%E5%88%86%E6%B2%BB%E7%AE%97%E6%B3%95">分治算法</a><a class="" href="#1-%E7%BB%99%E8%A1%A8%E8%BE%BE%E5%BC%8F%E5%8A%A0%E6%8B%AC%E5%8F%B7">1. 给表达式加括号</a><a class="" href="#2-%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91">2. 不同的二叉搜索树</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/python/">python</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/02/28/chapter11-search-algorithm/">chapter11-search-algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/02/28/chapter13-hashTable-algorithm/">chapter13-hashTable-algorithm</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#chapter12-partition-algorithm">chapter12-partition-algorithm</a><a href="#%E5%88%86%E6%B2%BB%E7%AE%97%E6%B3%95">分治算法</a><a href="#1-%E7%BB%99%E8%A1%A8%E8%BE%BE%E5%BC%8F%E5%8A%A0%E6%8B%AC%E5%8F%B7">1. 给表达式加括号</a><a href="#2-%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91">2. 不同的二叉搜索树</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

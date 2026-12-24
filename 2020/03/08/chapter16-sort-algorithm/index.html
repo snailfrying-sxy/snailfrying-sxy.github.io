@@ -2,15 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>chapter16-sort-algorithm · Snail Life</title>
-<meta name="description" content="chapter16-sort-algorithm[TOC]">
+<meta name="description" content="chapter16-sort-algorithm 排序类算法1.堆 快速选择1. Kth ElementLeetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839404142434445464…">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2020/03/08/chapter16-sort-algorithm/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="chapter16-sort-algorithm · Snail Life">
+<meta property="og:description" content="chapter16-sort-algorithm 排序类算法1.堆 快速选择1. Kth ElementLeetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839404142434445464…">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2020/03/08/chapter16-sort-algorithm/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="chapter16-sort-algorithm · Snail Life">
+<meta name="twitter:description" content="chapter16-sort-algorithm 排序类算法1.堆 快速选择1. Kth ElementLeetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839404142434445464…">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"chapter16-sort-algorithm · Snail Life","url":"https://snailfrying-sxy.github.io/2020/03/08/chapter16-sort-algorithm/","description":"chapter16-sort-algorithm 排序类算法1.堆 快速选择1. Kth ElementLeetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839404142434445464…","headline":"chapter16-sort-algorithm","datePublished":"2020-03-08T04:58:38.000Z","dateModified":"2020-03-13T06:24:11.097Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2020/03/08/chapter16-sort-algorithm/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"leetcode","item":"https://snailfrying-sxy.github.io/categories/leetcode/"},{"@type":"ListItem","position":3,"name":"chapter16-sort-algorithm","item":"https://snailfrying-sxy.github.io/2020/03/08/chapter16-sort-algorithm/"}]}</script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
@@ -18,10 +31,10 @@
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
 <main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2020-03-08T04:58:38.000Z">2020-03-08</time> <span class="meta-divider">/</span> <a class="" href="/categories/leetcode/">leetcode</a></div><h1 class="article-title">chapter16-sort-algorithm</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <hr>
 <h2 id="chapter16-sort-algorithm"><a href="#chapter16-sort-algorithm" class="headerlink" title="chapter16-sort-algorithm"></a>chapter16-sort-algorithm</h2><p>[TOC]</p>
 <a id="more"></a>
@@ -39,19 +52,9 @@
 <figure class="highlight livecodeserver"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">def sortColors( nums):</span><br><span class="line">    <span class="comment"># you题意可知</span></span><br><span class="line">    <span class="comment"># 直观感受直接用计数排序实现，直接ok，但是要原地修改(当然也行，但是要变量两次)</span></span><br><span class="line">    <span class="comment"># 所以思考直接通过元素之间交换，能否完成</span></span><br><span class="line">    <span class="comment"># 因为0,1,2数字是有相对顺序的，0必须在前面，1中间，2后面且数字一定</span></span><br><span class="line">    <span class="comment"># 所以能够通过三个指针进行逐渐推进呢？</span></span><br><span class="line">    <span class="comment"># 当然是可以的</span></span><br><span class="line">    <span class="comment"># 主要思想是通过zero和two两个指针指向-1，通过one指向0，依次遍历</span></span><br><span class="line">    <span class="comment"># 如果满足one=0|2就依次推进one和two的指针，就能够保证头和尾都是0|1了。</span></span><br><span class="line">    <span class="comment"># 因此代码逻辑如下：</span></span><br><span class="line">    <span class="literal">zero</span>, <span class="literal">one</span>, <span class="literal">two</span> = <span class="number">-1</span>, <span class="number">0</span>, <span class="built_in">len</span>(nums)</span><br><span class="line">    <span class="keyword">while</span> <span class="literal">one</span> &lt; <span class="literal">two</span>:</span><br><span class="line">        <span class="keyword">if</span> nums[ <span class="literal">one</span> ] == <span class="number">0</span>:</span><br><span class="line">            <span class="literal">zero</span> += <span class="number">1</span></span><br><span class="line">            nums[ <span class="literal">zero</span> ], nums[ <span class="literal">one</span> ] = nums[ <span class="literal">one</span> ], nums[ <span class="literal">zero</span> ]</span><br><span class="line">            <span class="literal">one</span> += <span class="number">1</span></span><br><span class="line">        elif nums[ <span class="literal">one</span> ] == <span class="number">2</span>:</span><br><span class="line">            <span class="literal">two</span> -= <span class="number">1</span></span><br><span class="line">            nums[ <span class="literal">one</span> ], nums[ <span class="literal">two</span> ] = nums[ <span class="literal">two</span> ], nums[ <span class="literal">one</span> ]</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="literal">one</span> += <span class="number">1</span></span><br><span class="line">    <span class="literal">return</span> nums</span><br><span class="line"></span><br><span class="line">nums = [<span class="number">2</span>,<span class="number">0</span>,<span class="number">2</span>,<span class="number">1</span>,<span class="number">1</span>,<span class="number">0</span>]</span><br><span class="line">sortColors(nums)</span><br></pre></td></tr></table></figure>
 
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/python/">python</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/03/04/chapter15-unionFindSets-algorithm/">chapter15-unionFindSets-algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/05/06/how-to-optimize-hive/">how to optimize hive</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#chapter16-sort-algorithm">chapter16-sort-algorithm</a><a class="" href="#%E6%8E%92%E5%BA%8F%E7%B1%BB%E7%AE%97%E6%B3%95">排序类算法</a><a class="" href="#1-%E5%A0%86-%E5%BF%AB%E9%80%9F%E9%80%89%E6%8B%A9">1.堆 快速选择</a><a class="" href="#1-Kth-Element">1. Kth Element</a><a class="" href="#1-%E6%A1%B6%E6%8E%92%E5%BA%8F">1. 桶排序</a><a class="" href="#1-%E5%87%BA%E7%8E%B0%E9%A2%91%E7%8E%87%E6%9C%80%E5%A4%9A%E7%9A%84-k-%E4%B8%AA%E5%85%83%E7%B4%A0">1. 出现频率最多的 k 个元素</a><a class="" href="#2-%E6%8C%89%E7%85%A7%E5%AD%97%E7%AC%A6%E5%87%BA%E7%8E%B0%E6%AC%A1%E6%95%B0%E5%AF%B9%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8E%92%E5%BA%8F">2. 按照字符出现次数对字符串排序</a><a class="" href="#1-%E8%8D%B7%E5%85%B0%E5%9B%BD%E6%97%97%E9%97%AE%E9%A2%98">1.荷兰国旗问题</a><a class="" href="#1-%E6%8C%89%E9%A2%9C%E8%89%B2%E8%BF%9B%E8%A1%8C%E6%8E%92%E5%BA%8F">1.按颜色进行排序</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/python/">python</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/03/04/chapter15-unionFindSets-algorithm/">chapter15-unionFindSets-algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/05/06/how-to-optimize-hive/">how to optimize hive</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#chapter16-sort-algorithm">chapter16-sort-algorithm</a><a href="#%E6%8E%92%E5%BA%8F%E7%B1%BB%E7%AE%97%E6%B3%95">排序类算法</a><a href="#1-%E5%A0%86-%E5%BF%AB%E9%80%9F%E9%80%89%E6%8B%A9">1.堆 快速选择</a><a href="#1-Kth-Element">1. Kth Element</a><a href="#1-%E6%A1%B6%E6%8E%92%E5%BA%8F">1. 桶排序</a><a href="#1-%E5%87%BA%E7%8E%B0%E9%A2%91%E7%8E%87%E6%9C%80%E5%A4%9A%E7%9A%84-k-%E4%B8%AA%E5%85%83%E7%B4%A0">1. 出现频率最多的 k 个元素</a><a href="#2-%E6%8C%89%E7%85%A7%E5%AD%97%E7%AC%A6%E5%87%BA%E7%8E%B0%E6%AC%A1%E6%95%B0%E5%AF%B9%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8E%92%E5%BA%8F">2. 按照字符出现次数对字符串排序</a><a href="#1-%E8%8D%B7%E5%85%B0%E5%9B%BD%E6%97%97%E9%97%AE%E9%A2%98">1.荷兰国旗问题</a><a href="#1-%E6%8C%89%E9%A2%9C%E8%89%B2%E8%BF%9B%E8%A1%8C%E6%8E%92%E5%BA%8F">1.按颜色进行排序</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

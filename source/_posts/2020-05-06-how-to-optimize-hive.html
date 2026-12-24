@@ -1,0 +1,90 @@
+<div class="article-body" itemprop="articleBody" data-snail-article-body="">
+
+
+
+
+
+        <hr>
+<h3 id="how-to-optimize-hive"><a href="#how-to-optimize-hive" class="headerlink" title="how to optimize hive"></a>how to optimize hive</h3><ul>
+<li><p>hive tutorial</p>
+<ul>
+<li><a href="https://cwiki.apache.org/confluence/display/Hive/Tutorial" target="_blank" rel="noopener">https://cwiki.apache.org/confluence/display/Hive/Tutorial</a></li>
+</ul>
+</li>
+<li><p>Hive SQL的编译过程</p>
+<ul>
+<li><a href="https://tech.meituan.com/2014/02/12/hive-sql-to-mapreduce.html" target="_blank" rel="noopener">https://tech.meituan.com/2014/02/12/hive-sql-to-mapreduce.html</a></li>
+</ul>
+</li>
+<li><p>hive的map reduce 执行顺序</p>
+<ul>
+<li><a href="https://zhipengyeve.wang/2019/02/02/hiveSQL%E7%9A%84%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F%E4%BB%A5%E5%8F%8Ahive%E4%BC%98%E5%8C%96/" target="_blank" rel="noopener">https://zhipengyeve.wang/2019/02/02/hiveSQL%E7%9A%84%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F%E4%BB%A5%E5%8F%8Ahive%E4%BC%98%E5%8C%96/</a></li>
+</ul>
+</li>
+<li><p>hive优化</p>
+<ul>
+<li><a href="https://www.iteye.com/blog/daizj-2289981" target="_blank" rel="noopener">https://www.iteye.com/blog/daizj-2289981</a></li>
+</ul>
+<a id="more"></a></li>
+<li><p>hive 总结以及优化</p>
+<ul>
+<li><a href="https://blog.csdn.net/yu0_zhang0/article/details/81776459" target="_blank" rel="noopener">https://blog.csdn.net/yu0_zhang0/article/details/81776459</a></li>
+<li><a href="https://blog.csdn.net/ForgetThatNight/article/details/79632364" target="_blank" rel="noopener">https://blog.csdn.net/ForgetThatNight/article/details/79632364</a></li>
+<li>Hive于关系型数据库的区别<ul>
+<li>时效性、延时性比较高，可扩展性高；</li>
+<li>Hive数据规模大，优势在于处理大数据集，对于小数据集没有优势</li>
+<li>事务没什么用(比较鸡肋，没什么实际的意义，对于离线的来说) 一个小问题：那个版本开始提供了事务？</li>
+<li>insert/update没什么实际用途，大数据场景下大多数是select</li>
+<li>RDBMS也支持分布式，节点有限 成本高，处理的数据量小</li>
+<li>Hadoop集群规模更大 部署在廉价机器上，处理的数据量大</li>
+<li>数据库可以用在Online的应用中，Hive主要进行离线的大数据分析；</li>
+<li>数据库的查询语句为SQL，Hive的查询语句为HQL；</li>
+<li>数据库数据存储在LocalFS，Hive的数据存储在HDFS；</li>
+<li>数据格式:Hive中有多种存储格式：由于在加载数据的过程中，不需要从用户数据格式到 Hive 定义的数据格式的转换，</li>
+<li>因此，Hive 在加载的过程中不会对数据本身进行任何修改，而只是将数据内容复制或者移动到相应的 HDFS 目录中。</li>
+<li>而在数据库中，不同的数据库有不同的存储引擎，定义了自己的数据格式。所有数据都会按照一定的组织存储，因此，</li>
+<li>数据库加载数据的过程会比较耗时。</li>
+<li>Hive执行MapReduce，MySQL执行Executor；</li>
+</ul>
+</li>
+<li>Hive的优点<ul>
+<li>简单易上手</li>
+<li>扩展能力较好(指集群 HDFS或是YARN)</li>
+<li>统一的元数据管理 metastore包括的了数据库，表，字段分区等详细信息</li>
+</ul>
+</li>
+<li>SQL转化为MapReduce的过程<ul>
+<li>Antlr定义SQL的语法规则，完成SQL词法，语法解析，将SQL转化为抽象语法树AST Tree</li>
+<li>遍历AST Tree，抽象出查询的基本组成单元QueryBlock</li>
+<li>遍历QueryBlock，翻译为执行操作树OperatorTree</li>
+<li>逻辑层优化器进行OperatorTree变换，合并不必要的ReduceSinkOperator，减少shuffle数据量</li>
+<li>遍历OperatorTree，翻译为MapReduce任务</li>
+<li>物理层优化器进行MapReduce任务的变换，生成最终的执行计划</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>Hadoop压缩相关</p>
+<ul>
+<li><a href="https://blog.csdn.net/yu0_zhang0/article/details/79524842" target="_blank" rel="noopener">https://blog.csdn.net/yu0_zhang0/article/details/79524842</a></li>
+</ul>
+</li>
+<li><p>Correlation OPtimizer</p>
+<ul>
+<li><a href="https://cwiki.apache.org/confluence/display/Hive/Correlation+Optimizer?preview=/34019487/34177456/Example2Optimized.png" target="_blank" rel="noopener">https://cwiki.apache.org/confluence/display/Hive/Correlation+Optimizer?preview=/34019487/34177456/Example2Optimized.png</a></li>
+</ul>
+</li>
+<li><p>hive language manual（说明书）</p>
+<ul>
+<li><a href="https://cwiki.apache.org/confluence/display/Hive/LanguageManual" target="_blank" rel="noopener">https://cwiki.apache.org/confluence/display/Hive/LanguageManual</a></li>
+</ul>
+</li>
+<li><p>db2 sql tutorial</p>
+<ul>
+<li><a href="https://www.ibm.com/support/knowledgecenter/SSEPGG_9.7.0/com.ibm.db2.luw.sql.ref.doc/doc/r0000888.html" target="_blank" rel="noopener">https://www.ibm.com/support/knowledgecenter/SSEPGG_9.7.0/com.ibm.db2.luw.sql.ref.doc/doc/r0000888.html</a></li>
+</ul>
+</li>
+</ul>
+
+
+    </div>

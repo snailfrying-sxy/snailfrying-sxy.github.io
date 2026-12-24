@@ -2,26 +2,39 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>python thread tutorial · Snail Life</title>
-<meta name="description" content="python thread tutorial参考链接 1. python 线程与进程的区别进程是程序（软件，应用）的一个执行实例，每个运行中的程序，可以同时创建多个进程，但至少要有一个。每个进程都提供执行程序所需的所有资源，都有一个虚拟的地址空间、可执行的代码、操作系统的接口、安全的上下文（记录启动该进程的用户和权限等等）、唯一…">
+<meta name="description" content="进程是程序（软件，应用）的一个执行实例，每个运行中的程序，可以同时创建多个进程，但至少要有一个。每个进程都提供执行程序所需的所有资源，都有一个虚拟的地址空间、可执行的代码、操作系统的接口、安全的上下文（记录启动该进程的用户和权限等等）、唯一的进程ID、环境变量、优先级类、最小和最大的工作空间（内存空…">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2019/10/29/python-thread-tutorial/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="python thread tutorial · Snail Life">
+<meta property="og:description" content="进程是程序（软件，应用）的一个执行实例，每个运行中的程序，可以同时创建多个进程，但至少要有一个。每个进程都提供执行程序所需的所有资源，都有一个虚拟的地址空间、可执行的代码、操作系统的接口、安全的上下文（记录启动该进程的用户和权限等等）、唯一的进程ID、环境变量、优先级类、最小和最大的工作空间（内存空…">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2019/10/29/python-thread-tutorial/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="python thread tutorial · Snail Life">
+<meta name="twitter:description" content="进程是程序（软件，应用）的一个执行实例，每个运行中的程序，可以同时创建多个进程，但至少要有一个。每个进程都提供执行程序所需的所有资源，都有一个虚拟的地址空间、可执行的代码、操作系统的接口、安全的上下文（记录启动该进程的用户和权限等等）、唯一的进程ID、环境变量、优先级类、最小和最大的工作空间（内存空…">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"python thread tutorial · Snail Life","url":"https://snailfrying-sxy.github.io/2019/10/29/python-thread-tutorial/","description":"进程是程序（软件，应用）的一个执行实例，每个运行中的程序，可以同时创建多个进程，但至少要有一个。每个进程都提供执行程序所需的所有资源，都有一个虚拟的地址空间、可执行的代码、操作系统的接口、安全的上下文（记录启动该进程的用户和权限等等）、唯一的进程ID、环境变量、优先级类、最小和最大的工作空间（内存空…","headline":"python thread tutorial","datePublished":"2019-10-29T05:39:46.000Z","dateModified":"2021-02-26T02:08:32.707Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/10/29/python-thread-tutorial/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"Python","item":"https://snailfrying-sxy.github.io/categories/Python/"},{"@type":"ListItem","position":3,"name":"python thread tutorial","item":"https://snailfrying-sxy.github.io/2019/10/29/python-thread-tutorial/"}]}</script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
-<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-10-29T05:39:46.000Z">2019-10-29</time> <span class="meta-divider">/</span> <a class="" href="/categories/python/">python</a></div><h1 class="article-title">python thread tutorial</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-10-29T05:39:46.000Z">2019-10-29</time> <span class="meta-divider">/</span> <a class="" href="/categories/Python/">Python</a></div><h1 class="article-title">python thread tutorial</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <h2 id="python-thread-tutorial"><a href="#python-thread-tutorial" class="headerlink" title="python thread tutorial"></a>python thread tutorial</h2><p><a href="http://www.liujiangblog.com/course/python/82" target="_blank" rel="noopener">参考链接</a></p>
 <h4 id="1-python-线程与进程的区别"><a href="#1-python-%E7%BA%BF%E7%A8%8B%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%9A%84%E5%8C%BA%E5%88%AB" class="headerlink" title="1. python 线程与进程的区别"></a>1. python 线程与进程的区别</h4><p><strong>进程</strong>是程序（软件，应用）的一个执行实例，每个运行中的程序，可以同时创建多个进程，但至少要有一个。每个进程都提供执行程序所需的所有资源，都有一个虚拟的地址空间、可执行的代码、操作系统的接口、安全的上下文（记录启动该进程的用户和权限等等）、唯一的进程ID、环境变量、优先级类、最小和最大的工作空间（内存空间）。进程可以包含线程，并且每个进程必须有至少一个线程。每个进程启动时都会最先产生一个线程，即主线程，然后主线程会再创建其他的子线程。</p>
 <a id="more"></a>
@@ -150,19 +163,9 @@
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> multiprocessing <span class="keyword">import</span> Pool</span><br><span class="line"><span class="keyword">import</span> time</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">func</span><span class="params">(args)</span>:</span></span><br><span class="line">    time.sleep(<span class="number">1</span>)</span><br><span class="line">    print(<span class="string">"正在执行进程 "</span>, args)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">'__main__'</span>:</span><br><span class="line"></span><br><span class="line">    p = Pool(<span class="number">5</span>)     <span class="comment"># 创建一个包含5个进程的进程池</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">30</span>):</span><br><span class="line">        p.apply_async(func=func, args=(i,))</span><br><span class="line"></span><br><span class="line">    p.close()           <span class="comment"># 等子进程执行完毕后关闭进程池</span></span><br><span class="line">    <span class="comment"># time.sleep(2)</span></span><br><span class="line">    <span class="comment"># p.terminate()     # 立刻关闭进程池</span></span><br><span class="line">    p.join()</span><br></pre></td></tr></table></figure>
 
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/python/">python</a><a class="topic" href="/tags/thread/">thread</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/10/28/%E9%87%91%E5%AD%97%E5%A1%94%E5%8E%9F%E7%90%86/">金字塔原理</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/10/29/python-thread-%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%96%B9%E6%B3%95/">python thread 基础概念与方法</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#python-thread-tutorial">python thread tutorial</a><a class="" href="#1-python-%E7%BA%BF%E7%A8%8B%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%9A%84%E5%8C%BA%E5%88%AB">1. python 线程与进程的区别</a><a class="" href="#2-%E7%AE%80%E5%8D%95Python%E5%AE%9E%E5%88%97">2. 简单Python实列</a><a class="" href="#3-%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85%E6%A8%A1%E5%9E%8B">3. 生产者消费者模型</a><a class="" href="#4-Python-queue%E5%B7%A5%E5%85%B7%E7%9A%84%E8%AE%A4%E8%AF%86">4. Python queue工具的认识</a><a class="" href="#5-multiprocessing-%E8%BF%9B%E7%A8%8B">5. multiprocessing 进程</a><a class="" href="#Python%E4%B8%AD%E7%9A%84multiprocess%E6%8F%90%E4%BE%9B%E4%BA%86Process%E7%B1%BB%EF%BC%8C%E5%AE%9E%E7%8E%B0%E8%BF%9B%E7%A8%8B%E7%9B%B8%E5%85%B3%E7%9A%84%E5%8A%9F%E8%83%BD%E3%80%82%E4%BD%86%E6%98%AF%E5%AE%83%E5%9F%BA%E4%BA%8Efork%E6%9C%BA%E5%88%B6%EF%BC%8C%E5%9B%A0%E6%AD%A4%E4%B8%8D%E8%A2%ABwindows%E5%B9%B3%E5%8F%B0%E6%94%AF%E6%8C%81%E3%80%82%E6%83%B3%E8%A6%81%E5%9C%A8windows%E4%B8%AD%E8%BF%90%E8%A1%8C%EF%BC%8C%E5%BF%85%E9%A1%BB%E4%BD%BF%E7%94%A8if-name-39-main-%E7%9A%84%E6%96%B9%E5%BC%8F%EF%BC%8C%E6%98%BE%E7%84%B6%E8%BF%99%E5%8F%AA%E8%83%BD%E7%94%A8%E4%BA%8E%E8%B0%83%E8%AF%95%E5%92%8C%E5%AD%A6%E4%B9%A0%EF%BC%8C%E4%B8%8D%E8%83%BD%E7%94%A8%E4%BA%8E%E5%AE%9E%E9%99%85%E7%8E%AF%E5%A2%83%E3%80%82">Python中的multiprocess提供了Process类，实现进程相关的功能。但是它基于fork机制，因此不被windows平台支持。想要在windows中运行，必须使用if __name__ == '__main__:的方式，显然这只能用于调试和学习，不能用于实际环境。</a><a class="" href="#1-%E8%BF%9B%E7%A8%8B%E9%97%B4%E7%9A%84%E6%95%B0%E6%8D%AE%E5%85%B1%E4%BA%AB">1. 进程间的数据共享</a><a class="" href="#1-1-%E4%BD%BF%E7%94%A8Array%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE">1.1 使用Array共享数据</a><a class="" href="#1-2-%E4%BD%BF%E7%94%A8Manager%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE">1.2 使用Manager共享数据</a><a class="" href="#1-3-%E4%BD%BF%E7%94%A8queues%E7%9A%84Queue%E7%B1%BB%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE">1.3 使用queues的Queue类共享数据</a><a class="" href="#2-%E8%BF%9B%E7%A8%8B%E9%94%81">2. 进程锁</a><a class="" href="#3-%E8%BF%9B%E7%A8%8B%E6%B1%A0Pool%E7%B1%BB">3. 进程池Pool类</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/python/">python</a><a class="topic" href="/tags/thread/">thread</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/10/28/%E9%87%91%E5%AD%97%E5%A1%94%E5%8E%9F%E7%90%86/">金字塔原理</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/10/29/python-thread-%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%96%B9%E6%B3%95/">python thread 基础概念与方法</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#python-thread-tutorial">python thread tutorial</a><a href="#1-python-%E7%BA%BF%E7%A8%8B%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%9A%84%E5%8C%BA%E5%88%AB">1. python 线程与进程的区别</a><a href="#2-%E7%AE%80%E5%8D%95Python%E5%AE%9E%E5%88%97">2. 简单Python实列</a><a href="#3-%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85%E6%A8%A1%E5%9E%8B">3. 生产者消费者模型</a><a href="#4-Python-queue%E5%B7%A5%E5%85%B7%E7%9A%84%E8%AE%A4%E8%AF%86">4. Python queue工具的认识</a><a href="#5-multiprocessing-%E8%BF%9B%E7%A8%8B">5. multiprocessing 进程</a><a href="#Python%E4%B8%AD%E7%9A%84multiprocess%E6%8F%90%E4%BE%9B%E4%BA%86Process%E7%B1%BB%EF%BC%8C%E5%AE%9E%E7%8E%B0%E8%BF%9B%E7%A8%8B%E7%9B%B8%E5%85%B3%E7%9A%84%E5%8A%9F%E8%83%BD%E3%80%82%E4%BD%86%E6%98%AF%E5%AE%83%E5%9F%BA%E4%BA%8Efork%E6%9C%BA%E5%88%B6%EF%BC%8C%E5%9B%A0%E6%AD%A4%E4%B8%8D%E8%A2%ABwindows%E5%B9%B3%E5%8F%B0%E6%94%AF%E6%8C%81%E3%80%82%E6%83%B3%E8%A6%81%E5%9C%A8windows%E4%B8%AD%E8%BF%90%E8%A1%8C%EF%BC%8C%E5%BF%85%E9%A1%BB%E4%BD%BF%E7%94%A8if-name-39-main-%E7%9A%84%E6%96%B9%E5%BC%8F%EF%BC%8C%E6%98%BE%E7%84%B6%E8%BF%99%E5%8F%AA%E8%83%BD%E7%94%A8%E4%BA%8E%E8%B0%83%E8%AF%95%E5%92%8C%E5%AD%A6%E4%B9%A0%EF%BC%8C%E4%B8%8D%E8%83%BD%E7%94%A8%E4%BA%8E%E5%AE%9E%E9%99%85%E7%8E%AF%E5%A2%83%E3%80%82">Python中的multiprocess提供了Process类，实现进程相关的功能。但是它基于fork机制，因此不被windows平台支持。想要在windows中运行，必须使用if __name__ == &#x27;__main__:的方式，显然这只能用于调试和学习，不能用于实际环境。</a><a href="#1-%E8%BF%9B%E7%A8%8B%E9%97%B4%E7%9A%84%E6%95%B0%E6%8D%AE%E5%85%B1%E4%BA%AB">1. 进程间的数据共享</a><a href="#1-1-%E4%BD%BF%E7%94%A8Array%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE">1.1 使用Array共享数据</a><a href="#1-2-%E4%BD%BF%E7%94%A8Manager%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE">1.2 使用Manager共享数据</a><a href="#1-3-%E4%BD%BF%E7%94%A8queues%E7%9A%84Queue%E7%B1%BB%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE">1.3 使用queues的Queue类共享数据</a><a href="#2-%E8%BF%9B%E7%A8%8B%E9%94%81">2. 进程锁</a><a href="#3-%E8%BF%9B%E7%A8%8B%E6%B1%A0Pool%E7%B1%BB">3. 进程池Pool类</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

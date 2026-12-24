@@ -2,31 +2,44 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>chapter6-神经网络 · Snail Life</title>
-<meta name="description" content="chapter6-神经网络（neural networks）1. 神经网络原理这节大部分内容参考AndrewNG深度学习教学视频以及黄海广博士在github上开源的吴恩达深度学习笔记,本节知识根据自己使用经验进行基本总结，细致末梢还请看吴恩达老师讲义。对于neural networks统计学原理，我将从下面伍个部分进行仔细探讨，…">
+<meta name="description" content="对于neural networks统计学原理，我将从下面伍个部分进行仔细探讨，因为这些部分是神经网络不可或缺的部分。我将通过与logisticRegression原理进行对比介绍，如果不知道或者不清楚的可以看前面所介绍的logistic。最后实现代码，更深一步了解简单的TensorFlow实现。并且…">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="chapter6-神经网络 · Snail Life">
+<meta property="og:description" content="对于neural networks统计学原理，我将从下面伍个部分进行仔细探讨，因为这些部分是神经网络不可或缺的部分。我将通过与logisticRegression原理进行对比介绍，如果不知道或者不清楚的可以看前面所介绍的logistic。最后实现代码，更深一步了解简单的TensorFlow实现。并且…">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="chapter6-神经网络 · Snail Life">
+<meta name="twitter:description" content="对于neural networks统计学原理，我将从下面伍个部分进行仔细探讨，因为这些部分是神经网络不可或缺的部分。我将通过与logisticRegression原理进行对比介绍，如果不知道或者不清楚的可以看前面所介绍的logistic。最后实现代码，更深一步了解简单的TensorFlow实现。并且…">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-<link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"chapter6-神经网络 · Snail Life","url":"https://snailfrying-sxy.github.io/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/","description":"对于neural networks统计学原理，我将从下面伍个部分进行仔细探讨，因为这些部分是神经网络不可或缺的部分。我将通过与logisticRegression原理进行对比介绍，如果不知道或者不清楚的可以看前面所介绍的logistic。最后实现代码，更深一步了解简单的TensorFlow实现。并且…","headline":"chapter6-神经网络","datePublished":"2019-11-20T12:14:04.000Z","dateModified":"2020-02-07T13:21:12.197Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"Python","item":"https://snailfrying-sxy.github.io/categories/Python/"},{"@type":"ListItem","position":3,"name":"chapter6-神经网络","item":"https://snailfrying-sxy.github.io/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/"}]}</script><link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
-<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-20T12:14:04.000Z">2019-11-20</time> <span class="meta-divider">/</span> <a class="" href="/categories/python/">python</a></div><h1 class="article-title">chapter6-神经网络</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-20T12:14:04.000Z">2019-11-20</time> <span class="meta-divider">/</span> <a class="" href="/categories/Python/">Python</a></div><h1 class="article-title">chapter6-神经网络</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <hr>
 <h2 id="chapter6-神经网络（neural-networks）"><a href="#chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88neural-networks%EF%BC%89" class="headerlink" title="chapter6-神经网络（neural networks）"></a>chapter6-神经网络（neural networks）</h2><h4 id="1-神经网络原理"><a href="#1-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86" class="headerlink" title="1. 神经网络原理"></a>1. 神经网络原理</h4><h6 id="这节大部分内容参考AndrewNG深度学习教学视频以及黄海广博士在github上开源的吴恩达深度学习笔记-本节知识根据自己使用经验进行基本总结，细致末梢还请看吴恩达老师讲义。"><a href="#%E8%BF%99%E8%8A%82%E5%A4%A7%E9%83%A8%E5%88%86%E5%86%85%E5%AE%B9%E5%8F%82%E8%80%83AndrewNG%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%95%99%E5%AD%A6%E8%A7%86%E9%A2%91%E4%BB%A5%E5%8F%8A%E9%BB%84%E6%B5%B7%E5%B9%BF%E5%8D%9A%E5%A3%AB%E5%9C%A8github%E4%B8%8A%E5%BC%80%E6%BA%90%E7%9A%84%E5%90%B4%E6%81%A9%E8%BE%BE%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E6%9C%AC%E8%8A%82%E7%9F%A5%E8%AF%86%E6%A0%B9%E6%8D%AE%E8%87%AA%E5%B7%B1%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E8%BF%9B%E8%A1%8C%E5%9F%BA%E6%9C%AC%E6%80%BB%E7%BB%93%EF%BC%8C%E7%BB%86%E8%87%B4%E6%9C%AB%E6%A2%A2%E8%BF%98%E8%AF%B7%E7%9C%8B%E5%90%B4%E6%81%A9%E8%BE%BE%E8%80%81%E5%B8%88%E8%AE%B2%E4%B9%89%E3%80%82" class="headerlink" title="这节大部分内容参考AndrewNG深度学习教学视频以及黄海广博士在github上开源的吴恩达深度学习笔记,本节知识根据自己使用经验进行基本总结，细致末梢还请看吴恩达老师讲义。"></a>这节大部分内容参考AndrewNG深度学习<a href="https://mooc.study.163.com/course/2001281002?tid=2001392029&amp;_trace_c_p_k2_=fb1e25a65ef84e5c927c8125d985e008#/info" target="_blank" rel="noopener">教学视频</a>以及黄海广博士在github上开源的吴恩达深度学习笔记,本节知识根据自己使用经验进行基本总结，细致末梢还请看吴恩达老师讲义。</h6><p>对于neural networks统计学原理，我将从下面伍个部分进行仔细探讨，因为这些部分是神经网络不可或缺的部分。我将通过与logisticRegression原理进行对比介绍，如果不知道或者不清楚的可以看前面所介绍的logistic。最后实现代码，更深一步了解简单的TensorFlow实现。并且分析机器学习和深度学习建模的联系。</p>
 <ol>
 <li><h6 id="损失函数"><a href="#%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0" class="headerlink" title="损失函数"></a>损失函数</h6><p>​        损失函数（cost function）是优化的目的。如果没有损失函数，也就没有了目标。不管是任何事情，都需要去了解问题的根本。知道问题的缘由，才能进一步进行建模优化。比如是回归还是分类。是有监督，还是无监督。使用什么统计学原理。如何筛选评价函数。这些都需要通过损失函数，与具体背景结合去构建模型。这里不考虑业务背景。现，只通过逻辑回归损失函数去优化，实现对图像的分类。即有监督。所以损失函数为：<br>$$ L(\theta) = -Y^Tlogh_{\theta}(X) - (E-Y)^T log(E-h_{\theta}(X)) $$</p>
-<a id="more"></a>            
+<a id="more"></a>
 </li>
 <li><h6 id="非线性激活函数"><a href="#%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0" class="headerlink" title="非线性激活函数"></a>非线性激活函数</h6><p>​    为什么要有非线性激活函数？对于深度学习，非线性激活函数是必不可少的。如果没有非线性激活函数，那么深度学习只能解决极小数线性问题。</p>
 <p>​        前面作为基础讨论的<a href="[https://snailfrying.github.io/2019/11/20/chapter2-%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95%E5%AE%8C%E6%95%B4%E5%AE%9E%E8%B7%B5%E7%90%86%E8%AE%BA/](https://snailfrying.github.io/2019/11/20/chapter2-%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95%E5%AE%8C%E6%95%B4%E5%AE%9E%E8%B7%B5%E7%90%86%E8%AE%BA/)">最小二乘法</a>，只能够做线性拟合，做深度学习没有加非线性激活函数，进行拟合的结果简直惨不忍睹。对于现大数据时代，人行为规律分布，基本呈现高斯分布，也就是说，解决问题，要先解决重要度高的问题。而分类问题，是占有大壁江山的。当然时序问题也挺重要，将后讨论。</p>
@@ -94,19 +107,9 @@
 
 <p><a href="https://pan.baidu.com/s/1raRtKG9C3NhzNrtugnJJoA" target="_blank" rel="noopener">数据以及源代码</a></p>
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/20/chapter5-%E9%80%BB%E8%BE%91%E6%96%AF%E8%B0%9B%E5%9B%9E%E5%BD%92-LogisticRegression/">chapter5-逻辑斯谛回归-LogisticRegression</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/">chapter3-感知机</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88neural-networks%EF%BC%89">chapter6-神经网络（neural networks）</a><a class="" href="#1-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86">1. 神经网络原理</a><a class="" href="#%E8%BF%99%E8%8A%82%E5%A4%A7%E9%83%A8%E5%88%86%E5%86%85%E5%AE%B9%E5%8F%82%E8%80%83AndrewNG%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%95%99%E5%AD%A6%E8%A7%86%E9%A2%91%E4%BB%A5%E5%8F%8A%E9%BB%84%E6%B5%B7%E5%B9%BF%E5%8D%9A%E5%A3%AB%E5%9C%A8github%E4%B8%8A%E5%BC%80%E6%BA%90%E7%9A%84%E5%90%B4%E6%81%A9%E8%BE%BE%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E6%9C%AC%E8%8A%82%E7%9F%A5%E8%AF%86%E6%A0%B9%E6%8D%AE%E8%87%AA%E5%B7%B1%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E8%BF%9B%E8%A1%8C%E5%9F%BA%E6%9C%AC%E6%80%BB%E7%BB%93%EF%BC%8C%E7%BB%86%E8%87%B4%E6%9C%AB%E6%A2%A2%E8%BF%98%E8%AF%B7%E7%9C%8B%E5%90%B4%E6%81%A9%E8%BE%BE%E8%80%81%E5%B8%88%E8%AE%B2%E4%B9%89%E3%80%82">这节大部分内容参考AndrewNG深度学习教学视频以及黄海广博士在github上开源的吴恩达深度学习笔记,本节知识根据自己使用经验进行基本总结，细致末梢还请看吴恩达老师讲义。</a><a class="" href="#%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0">损失函数</a><a class="" href="#%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0">非线性激活函数</a><a class="" href="#%E8%AE%A1%E7%AE%97%E5%9B%BE%EF%BC%88%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E5%9B%A0%E4%B8%BA%E7%BB%93%E6%9E%9C%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%EF%BC%89">计算图（神经网络中的因为结果梯度下降）</a><a class="" href="#%E4%BB%80%E4%B9%88%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C">什么神经网络</a><a class="" href="#%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E7%9A%84%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E7%AE%97%E6%B3%95">神经网络的梯度下降算法</a><a class="" href="#%E6%AD%A3%E5%88%99%E5%8C%96%E4%B8%8E%E6%A0%87%E5%87%86%E5%8C%96">正则化与标准化</a><a class="" href="#%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95">优化算法</a><a class="" href="#%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-Python%E5%AE%9E%E7%8E%B0">神经网络-Python实现</a><a class="" href="#1-%E5%8A%A0%E8%BD%BD%E6%95%B0%E6%8D%AE">1.加载数据</a><a class="" href="#2-%E5%BB%BA%E7%AB%8B%E5%87%BD%E6%95%B0">2.建立函数</a><a class="" href="#3-%E5%BB%BA%E7%AB%8B%E6%A8%A1%E5%9E%8B">3.建立模型</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/20/chapter5-%E9%80%BB%E8%BE%91%E6%96%AF%E8%B0%9B%E5%9B%9E%E5%BD%92-LogisticRegression/">chapter5-逻辑斯谛回归-LogisticRegression</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/">chapter3-感知机</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%EF%BC%88neural-networks%EF%BC%89">chapter6-神经网络（neural networks）</a><a href="#1-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86">1. 神经网络原理</a><a href="#%E8%BF%99%E8%8A%82%E5%A4%A7%E9%83%A8%E5%88%86%E5%86%85%E5%AE%B9%E5%8F%82%E8%80%83AndrewNG%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%95%99%E5%AD%A6%E8%A7%86%E9%A2%91%E4%BB%A5%E5%8F%8A%E9%BB%84%E6%B5%B7%E5%B9%BF%E5%8D%9A%E5%A3%AB%E5%9C%A8github%E4%B8%8A%E5%BC%80%E6%BA%90%E7%9A%84%E5%90%B4%E6%81%A9%E8%BE%BE%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-%E6%9C%AC%E8%8A%82%E7%9F%A5%E8%AF%86%E6%A0%B9%E6%8D%AE%E8%87%AA%E5%B7%B1%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E8%BF%9B%E8%A1%8C%E5%9F%BA%E6%9C%AC%E6%80%BB%E7%BB%93%EF%BC%8C%E7%BB%86%E8%87%B4%E6%9C%AB%E6%A2%A2%E8%BF%98%E8%AF%B7%E7%9C%8B%E5%90%B4%E6%81%A9%E8%BE%BE%E8%80%81%E5%B8%88%E8%AE%B2%E4%B9%89%E3%80%82">这节大部分内容参考AndrewNG深度学习教学视频以及黄海广博士在github上开源的吴恩达深度学习笔记,本节知识根据自己使用经验进行基本总结，细致末梢还请看吴恩达老师讲义。</a><a href="#%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0">损失函数</a><a href="#%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%BF%80%E6%B4%BB%E5%87%BD%E6%95%B0">非线性激活函数</a><a href="#%E8%AE%A1%E7%AE%97%E5%9B%BE%EF%BC%88%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E4%B8%AD%E7%9A%84%E5%9B%A0%E4%B8%BA%E7%BB%93%E6%9E%9C%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%EF%BC%89">计算图（神经网络中的因为结果梯度下降）</a><a href="#%E4%BB%80%E4%B9%88%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C">什么神经网络</a><a href="#%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E7%9A%84%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E7%AE%97%E6%B3%95">神经网络的梯度下降算法</a><a href="#%E6%AD%A3%E5%88%99%E5%8C%96%E4%B8%8E%E6%A0%87%E5%87%86%E5%8C%96">正则化与标准化</a><a href="#%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95">优化算法</a><a href="#%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-Python%E5%AE%9E%E7%8E%B0">神经网络-Python实现</a><a href="#1-%E5%8A%A0%E8%BD%BD%E6%95%B0%E6%8D%AE">1.加载数据</a><a href="#2-%E5%BB%BA%E7%AB%8B%E5%87%BD%E6%95%B0">2.建立函数</a><a href="#3-%E5%BB%BA%E7%AB%8B%E6%A8%A1%E5%9E%8B">3.建立模型</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

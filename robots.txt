@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /source/
+Disallow: /themes/
+Disallow: /scripts/
+Disallow: /public/
+Disallow: /lib/
+Disallow: /live2dw/
+Sitemap: https://snailfrying-sxy.github.io/sitemap.xml

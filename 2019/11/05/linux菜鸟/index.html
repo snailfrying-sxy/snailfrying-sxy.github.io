@@ -2,15 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>linux菜鸟 · Snail Life</title>
-<meta name="description" content="菜鸟-linux命令总结linux命令大全教程 linux搜索大全 linux命令搜索教程岚 linux安装教程-bigData shell脚本案列大全 1. 命令大全文件传输1bye、ftp、ftpcount、ftpshut、ftpwho、ncftp、tftp、uucico、uucp、uupick、uuto、scp">
+<meta name="description" content="更多示例：The Ultimate Tar Command Tutorial with 10 Practical Examples">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2019/11/05/linux%E8%8F%9C%E9%B8%9F/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="linux菜鸟 · Snail Life">
+<meta property="og:description" content="更多示例：The Ultimate Tar Command Tutorial with 10 Practical Examples">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2019/11/05/linux%E8%8F%9C%E9%B8%9F/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="linux菜鸟 · Snail Life">
+<meta name="twitter:description" content="更多示例：The Ultimate Tar Command Tutorial with 10 Practical Examples">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-<link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"linux菜鸟 · Snail Life","url":"https://snailfrying-sxy.github.io/2019/11/05/linux%E8%8F%9C%E9%B8%9F/","description":"更多示例：The Ultimate Tar Command Tutorial with 10 Practical Examples","headline":"linux菜鸟","datePublished":"2019-11-05T08:26:36.000Z","dateModified":"2020-02-22T14:43:31.064Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/11/05/linux%E8%8F%9C%E9%B8%9F/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"linux","item":"https://snailfrying-sxy.github.io/categories/linux/"},{"@type":"ListItem","position":3,"name":"linux菜鸟","item":"https://snailfrying-sxy.github.io/2019/11/05/linux%E8%8F%9C%E9%B8%9F/"}]}</script><link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
@@ -18,10 +31,10 @@
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
 <main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-05T08:26:36.000Z">2019-11-05</time> <span class="meta-divider">/</span> <a class="" href="/categories/linux/">linux</a></div><h1 class="article-title">linux菜鸟</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <h3 id="菜鸟-linux命令总结"><a href="#%E8%8F%9C%E9%B8%9F-linux%E5%91%BD%E4%BB%A4%E6%80%BB%E7%BB%93" class="headerlink" title="菜鸟-linux命令总结"></a>菜鸟-linux命令总结</h3><p><a href="https://github.com/jaywcjlove/linux-command" target="_blank" rel="noopener">linux命令大全教程</a></p>
 <p><a href="https://man.linuxde.net/" target="_blank" rel="noopener">linux搜索大全</a></p>
 <p><a href="https://wangchujiang.com/linux-command/list.html#!kw=ls" target="_blank" rel="noopener">linux命令搜索教程岚</a></p>
@@ -438,19 +451,9 @@
 
 <p>下载文件并以指定的文件名保存文件</p>
 <figure class="highlight stylus"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ wget -O taglist<span class="selector-class">.zip</span> http:<span class="comment">//www.vim.org/scripts/download_script.php?src_id=7701</span></span><br></pre></td></tr></table></figure>
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/04/Win10%E8%AE%BE%E7%BD%AE%E7%94%B5%E8%84%91%E5%86%85%E7%BD%91%E8%BF%9E%E6%8E%A5%E7%BD%91%E7%BA%BF%EF%BC%8C%E5%A4%96%E7%BD%91%E8%BF%9E%E6%8E%A5wifi/">Win10设置电脑内网连接网线，外网连接wifi</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/09/hive-%E8%84%9A%E6%9C%AC%E7%94%A8%E6%88%B7-and-beeline/">hive 脚本用户 and beeline</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#%E8%8F%9C%E9%B8%9F-linux%E5%91%BD%E4%BB%A4%E6%80%BB%E7%BB%93">菜鸟-linux命令总结</a><a class="" href="#1-%E5%91%BD%E4%BB%A4%E5%A4%A7%E5%85%A8">1. 命令大全</a><a class="" href="#%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93">文件传输</a><a class="" href="#%E5%A4%87%E4%BB%BD%E5%8E%8B%E7%BC%A9">备份压缩</a><a class="" href="#%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86">文件管理</a><a class="" href="#%E7%A3%81%E7%9B%98%E7%AE%A1%E7%90%86">磁盘管理</a><a class="" href="#%E7%A3%81%E7%9B%98%E7%BB%B4%E6%8A%A4">磁盘维护</a><a class="" href="#%E7%B3%BB%E7%BB%9F%E8%AE%BE%E7%BD%AE">系统设置</a><a class="" href="#%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86">系统管理</a><a class="" href="#%E6%96%87%E6%9C%AC%E5%A4%84%E7%90%86">文本处理</a><a class="" href="#%E7%BD%91%E7%BB%9C%E9%80%9A%E8%AE%AF">网络通讯</a><a class="" href="#%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86">设备管理</a><a class="" href="#%E7%94%B5%E5%AD%90%E9%82%AE%E4%BB%B6%E4%B8%8E%E6%96%B0%E9%97%BB%E7%BB%84">电子邮件与新闻组</a><a class="" href="#%E5%85%B6%E4%BB%96%E5%91%BD%E4%BB%A4">其他命令</a><a class="" href="#linux%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4">linux常用命令</a><a class="" href="#1-tar">1. tar</a><a class="" href="#2-grep">2. grep</a><a class="" href="#3-find">3. find</a><a class="" href="#4-ssh">4. ssh</a><a class="" href="#5-sed">5. sed</a><a class="" href="#6-awk">6. awk</a><a class="" href="#7-vim">7. vim</a><a class="" href="#8-diff">8. diff</a><a class="" href="#9-sort">9. sort</a><a class="" href="#10-export">10. export</a><a class="" href="#11-xargs">11. xargs</a><a class="" href="#12-ls">12. ls</a><a class="" href="#13-pwd">13. pwd</a><a class="" href="#14-cd">14. cd</a><a class="" href="#15-gzip">15. gzip</a><a class="" href="#16-bzip2">16. bzip2</a><a class="" href="#17-uzip">17. uzip</a><a class="" href="#18-shutdown">18. shutdown</a><a class="" href="#19-ftp">19. ftp</a><a class="" href="#20-crontab">20. crontab</a><a class="" href="#21-service">21. service</a><a class="" href="#22-ps">22. ps</a><a class="" href="#23-free">23. free</a><a class="" href="#24-top">24. top</a><a class="" href="#25-df">25. df</a><a class="" href="#26-kill">26. kill</a><a class="" href="#27-rm">27. rm</a><a class="" href="#28-cp">28. cp</a><a class="" href="#29-mv">29. mv</a><a class="" href="#30-cat">30. cat</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/04/Win10%E8%AE%BE%E7%BD%AE%E7%94%B5%E8%84%91%E5%86%85%E7%BD%91%E8%BF%9E%E6%8E%A5%E7%BD%91%E7%BA%BF%EF%BC%8C%E5%A4%96%E7%BD%91%E8%BF%9E%E6%8E%A5wifi/">Win10设置电脑内网连接网线，外网连接wifi</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/09/hive-%E8%84%9A%E6%9C%AC%E7%94%A8%E6%88%B7-and-beeline/">hive 脚本用户 and beeline</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#%E8%8F%9C%E9%B8%9F-linux%E5%91%BD%E4%BB%A4%E6%80%BB%E7%BB%93">菜鸟-linux命令总结</a><a href="#1-%E5%91%BD%E4%BB%A4%E5%A4%A7%E5%85%A8">1. 命令大全</a><a href="#%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93">文件传输</a><a href="#%E5%A4%87%E4%BB%BD%E5%8E%8B%E7%BC%A9">备份压缩</a><a href="#%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86">文件管理</a><a href="#%E7%A3%81%E7%9B%98%E7%AE%A1%E7%90%86">磁盘管理</a><a href="#%E7%A3%81%E7%9B%98%E7%BB%B4%E6%8A%A4">磁盘维护</a><a href="#%E7%B3%BB%E7%BB%9F%E8%AE%BE%E7%BD%AE">系统设置</a><a href="#%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86">系统管理</a><a href="#%E6%96%87%E6%9C%AC%E5%A4%84%E7%90%86">文本处理</a><a href="#%E7%BD%91%E7%BB%9C%E9%80%9A%E8%AE%AF">网络通讯</a><a href="#%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86">设备管理</a><a href="#%E7%94%B5%E5%AD%90%E9%82%AE%E4%BB%B6%E4%B8%8E%E6%96%B0%E9%97%BB%E7%BB%84">电子邮件与新闻组</a><a href="#%E5%85%B6%E4%BB%96%E5%91%BD%E4%BB%A4">其他命令</a><a href="#linux%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4">linux常用命令</a><a href="#1-tar">1. tar</a><a href="#2-grep">2. grep</a><a href="#3-find">3. find</a><a href="#4-ssh">4. ssh</a><a href="#5-sed">5. sed</a><a href="#6-awk">6. awk</a><a href="#7-vim">7. vim</a><a href="#8-diff">8. diff</a><a href="#9-sort">9. sort</a><a href="#10-export">10. export</a><a href="#11-xargs">11. xargs</a><a href="#12-ls">12. ls</a><a href="#13-pwd">13. pwd</a><a href="#14-cd">14. cd</a><a href="#15-gzip">15. gzip</a><a href="#16-bzip2">16. bzip2</a><a href="#17-uzip">17. uzip</a><a href="#18-shutdown">18. shutdown</a><a href="#19-ftp">19. ftp</a><a href="#20-crontab">20. crontab</a><a href="#21-service">21. service</a><a href="#22-ps">22. ps</a><a href="#23-free">23. free</a><a href="#24-top">24. top</a><a href="#25-df">25. df</a><a href="#26-kill">26. kill</a><a href="#27-rm">27. rm</a><a href="#28-cp">28. cp</a><a href="#29-mv">29. mv</a><a href="#30-cat">30. cat</a><a href="#31-mount">31. mount</a><a href="#32-chmod">32. chmod</a><a href="#33-chown">33. chown</a><a href="#34-passwd">34. passwd</a><a href="#35-mkdir">35. mkdir</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

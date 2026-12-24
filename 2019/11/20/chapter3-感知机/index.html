@@ -2,26 +2,39 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>chapter3-感知机 · Snail Life</title>
-<meta name="description" content="chapter3-感知机1.概要通过上一章最小二乘法的理论与实践，我们知道统计学学习-机器学习-深度学习，它们之间的联系与区别。本章我们将讨论感知机算法，再次讨论他们叁之间的关系。并且很有必要熟悉感知机，虽然它现在在分类模型当中已经不适用，因为泛化能力有限，能力更强的为支撑向量机(svm)。但是它在机器学习和深度学习其他深奥算法…">
+<meta name="description" content="通过上一章最小二乘法的理论与实践，我们知道统计学学习-机器学习-深度学习，它们之间的联系与区别。本章我们将讨论感知机算法，再次讨论他们叁之间的关系。并且很有必要熟悉感知机，虽然它现在在分类模型当中已经不适用，因为泛化能力有限，能力更强的为支撑向量机(svm)。但是它在机器学习和深度学习其他深奥算法上…">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="chapter3-感知机 · Snail Life">
+<meta property="og:description" content="通过上一章最小二乘法的理论与实践，我们知道统计学学习-机器学习-深度学习，它们之间的联系与区别。本章我们将讨论感知机算法，再次讨论他们叁之间的关系。并且很有必要熟悉感知机，虽然它现在在分类模型当中已经不适用，因为泛化能力有限，能力更强的为支撑向量机(svm)。但是它在机器学习和深度学习其他深奥算法上…">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="chapter3-感知机 · Snail Life">
+<meta name="twitter:description" content="通过上一章最小二乘法的理论与实践，我们知道统计学学习-机器学习-深度学习，它们之间的联系与区别。本章我们将讨论感知机算法，再次讨论他们叁之间的关系。并且很有必要熟悉感知机，虽然它现在在分类模型当中已经不适用，因为泛化能力有限，能力更强的为支撑向量机(svm)。但是它在机器学习和深度学习其他深奥算法上…">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-<link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"chapter3-感知机 · Snail Life","url":"https://snailfrying-sxy.github.io/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/","description":"通过上一章最小二乘法的理论与实践，我们知道统计学学习-机器学习-深度学习，它们之间的联系与区别。本章我们将讨论感知机算法，再次讨论他们叁之间的关系。并且很有必要熟悉感知机，虽然它现在在分类模型当中已经不适用，因为泛化能力有限，能力更强的为支撑向量机(svm)。但是它在机器学习和深度学习其他深奥算法上…","headline":"chapter3-感知机","datePublished":"2019-11-20T12:14:04.000Z","dateModified":"2019-12-24T02:29:32.035Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"Python","item":"https://snailfrying-sxy.github.io/categories/Python/"},{"@type":"ListItem","position":3,"name":"chapter3-感知机","item":"https://snailfrying-sxy.github.io/2019/11/20/chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA/"}]}</script><link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
-<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-20T12:14:04.000Z">2019-11-20</time> <span class="meta-divider">/</span> <a class="" href="/categories/python/">python</a></div><h1 class="article-title">chapter3-感知机</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-20T12:14:04.000Z">2019-11-20</time> <span class="meta-divider">/</span> <a class="" href="/categories/Python/">Python</a></div><h1 class="article-title">chapter3-感知机</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <hr>
 <h2 id="chapter3-感知机"><a href="#chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA" class="headerlink" title="chapter3-感知机"></a>chapter3-感知机</h2><h5 id="1-概要"><a href="#1-%E6%A6%82%E8%A6%81" class="headerlink" title="1.概要"></a>1.概要</h5><p>通过上一章最小二乘法的理论与实践，我们知道统计学学习-机器学习-深度学习，它们之间的联系与区别。本章我们将讨论感知机算法，再次讨论他们叁之间的关系。并且很有必要熟悉感知机，虽然它现在在分类模型当中已经不适用，因为泛化能力有限，能力更强的为支撑向量机(svm)。但是它在机器学习和深度学习其他深奥算法上有较大的联系，甚至为其算法逻辑实现基础。掌握它的思想，为进一步的提升，打下坚实的基础。</p>
 <h5 id="2-感知机模型原理"><a href="#2-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86" class="headerlink" title="2.感知机模型原理"></a>2.感知机模型原理</h5><p>首先感知机算法是一种二分类线性算法。当然也可以提升至多维分类模型上，但是都是线性模型，对于非线性的，神经网络了解一下。感知机学习算法：用一个函数输入$x$(一个实值的向量)映射到输出值$f(x)$(一个二元值):<br>$$ f(x)=\begin{cases}     1 \qquad if \quad w.x + b &gt; 0 \ \     -1 \qquad other wise \end{cases} $$</p>
@@ -117,19 +130,9 @@
 <p><a href="https://www.cnblogs.com/graphics/archive/2010/07/10/1774809.html" target="_blank" rel="noopener">如何求点到面的距离</a></p>
 <p><a href="https://zhuanlan.zhihu.com/p/31886934" target="_blank" rel="noopener">支撑向量机原理</a></p>
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/">chapter6-神经网络</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/20/chapter4-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E7%AE%97%E6%B3%95-Gradient-Descent/">chapter4-梯度下降算法(Gradient Descent)</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA">chapter3-感知机</a><a class="" href="#1-%E6%A6%82%E8%A6%81">1.概要</a><a class="" href="#2-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86">2.感知机模型原理</a><a class="" href="#3-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0">3.感知机模型损失函数</a><a class="" href="#3-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E7%9A%84%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95">3.感知机模型的优化算法</a><a class="" href="#4-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95">4.感知机模型算法</a><a class="" href="#5-%E6%84%9F%E7%9F%A5%E6%9C%BA%E7%AE%97%E6%B3%95%E7%9A%84%E5%AF%B9%E5%81%B6%E5%BD%A2%E5%BC%8F">5.感知机算法的对偶形式</a><a class="" href="#6-%E6%84%9F%E7%9F%A5%E6%9C%BA%E7%AE%97%E6%B3%95%E4%BB%A3%E7%A0%81%E5%AE%9E%E8%B7%B5">6.感知机算法代码实践</a><a class="" href="#6-1-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95%E5%AE%9E%E7%8E%B0">6.1.感知机模型算法实现</a><a class="" href="#6-2-%E6%84%9F%E7%9F%A5%E6%9C%BA%E7%AE%97%E6%B3%95-sklearn%E5%AE%9E%E7%8E%B0">6.2 感知机算法-sklearn实现</a><a class="" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE">参考文献</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/20/chapter6-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/">chapter6-神经网络</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/20/chapter4-%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D%E7%AE%97%E6%B3%95-Gradient-Descent/">chapter4-梯度下降算法(Gradient Descent)</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#chapter3-%E6%84%9F%E7%9F%A5%E6%9C%BA">chapter3-感知机</a><a href="#1-%E6%A6%82%E8%A6%81">1.概要</a><a href="#2-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86">2.感知机模型原理</a><a href="#3-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0">3.感知机模型损失函数</a><a href="#3-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E7%9A%84%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95">3.感知机模型的优化算法</a><a href="#4-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95">4.感知机模型算法</a><a href="#5-%E6%84%9F%E7%9F%A5%E6%9C%BA%E7%AE%97%E6%B3%95%E7%9A%84%E5%AF%B9%E5%81%B6%E5%BD%A2%E5%BC%8F">5.感知机算法的对偶形式</a><a href="#6-%E6%84%9F%E7%9F%A5%E6%9C%BA%E7%AE%97%E6%B3%95%E4%BB%A3%E7%A0%81%E5%AE%9E%E8%B7%B5">6.感知机算法代码实践</a><a href="#6-1-%E6%84%9F%E7%9F%A5%E6%9C%BA%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95%E5%AE%9E%E7%8E%B0">6.1.感知机模型算法实现</a><a href="#6-2-%E6%84%9F%E7%9F%A5%E6%9C%BA%E7%AE%97%E6%B3%95-sklearn%E5%AE%9E%E7%8E%B0">6.2 感知机算法-sklearn实现</a><a href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE">参考文献</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

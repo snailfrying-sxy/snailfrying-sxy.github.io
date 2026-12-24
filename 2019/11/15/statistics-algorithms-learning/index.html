@@ -2,26 +2,39 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f8f5">
 <title>statistics algorithms learning · Snail Life</title>
-<meta name="description" content="李航统计学代码实现 李航-统计学与吴恩达-深度学习理论与代码实践目录统计学习方法与深度学习概论 最小二乘法完整实践理论 感知机 统计学与深度学习中的回归支持向量机 FM与FFM… k近邻算法 决策树 随机森林 极限树 提升算法 xgboostlightgbm catboost EM算法以及推广 朴素贝叶斯 循环神经网络 隐尔马可…">
+<meta name="description" content="​ 温故知新也，从大二懵进实验室，到毕业，仿佛稚嫩的自己还是昨天的自己，只是时间已是2019.11.19">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://snailfrying-sxy.github.io/2019/11/15/statistics-algorithms-learning/">
 <link rel="icon" href="/images/favicon-32x32-next.png">
 <link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="statistics algorithms learning · Snail Life">
+<meta property="og:description" content="​ 温故知新也，从大二懵进实验室，到毕业，仿佛稚嫩的自己还是昨天的自己，只是时间已是2019.11.19">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2019/11/15/statistics-algorithms-learning/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="statistics algorithms learning · Snail Life">
+<meta name="twitter:description" content="​ 温故知新也，从大二懵进实验室，到毕业，仿佛稚嫩的自己还是昨天的自己，只是时间已是2019.11.19">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
 <link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"statistics algorithms learning · Snail Life","url":"https://snailfrying-sxy.github.io/2019/11/15/statistics-algorithms-learning/","description":"​ 温故知新也，从大二懵进实验室，到毕业，仿佛稚嫩的自己还是昨天的自己，只是时间已是2019.11.19","headline":"statistics algorithms learning","datePublished":"2019-11-15T08:52:59.000Z","dateModified":"2019-11-19T12:13:42.235Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/11/15/statistics-algorithms-learning/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"Python","item":"https://snailfrying-sxy.github.io/categories/Python/"},{"@type":"ListItem","position":3,"name":"statistics algorithms learning","item":"https://snailfrying-sxy.github.io/2019/11/15/statistics-algorithms-learning/"}]}</script>
 <script defer src="/js/snail-search.js?v=20261224"></script>
 </head>
 <body class="snail-blog">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
-<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-15T08:52:59.000Z">2019-11-15</time> <span class="meta-divider">/</span> <a class="" href="/categories/python/">python</a></div><h1 class="article-title">statistics algorithms learning</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-11-15T08:52:59.000Z">2019-11-15</time> <span class="meta-divider">/</span> <a class="" href="/categories/Python/">Python</a></div><h1 class="article-title">statistics algorithms learning</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
-      
-      
 
-      
+
+
+
         <p><a href="https://github.com/fengdu78/lihang-code" target="_blank" rel="noopener">李航统计学代码实现</a></p>
 <h2 id="李航-统计学与吴恩达-深度学习理论与代码实践"><a href="#%E6%9D%8E%E8%88%AA-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B8%8E%E5%90%B4%E6%81%A9%E8%BE%BE-%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%90%86%E8%AE%BA%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%AE%9E%E8%B7%B5" class="headerlink" title="李航-统计学与吴恩达-深度学习理论与代码实践"></a>李航-统计学与吴恩达-深度学习理论与代码实践</h2><h3 id="目录"><a href="#%E7%9B%AE%E5%BD%95" class="headerlink" title="目录"></a>目录</h3><h5 id="统计学习方法与深度学习概论-最小二乘法完整实践理论-感知机-统计学与深度学习中的回归"><a href="#%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%A6%82%E8%AE%BA-%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95%E5%AE%8C%E6%95%B4%E5%AE%9E%E8%B7%B5%E7%90%86%E8%AE%BA-%E6%84%9F%E7%9F%A5%E6%9C%BA-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E4%B8%AD%E7%9A%84%E5%9B%9E%E5%BD%92" class="headerlink" title="统计学习方法与深度学习概论     最小二乘法完整实践理论    感知机    统计学与深度学习中的回归"></a>统计学习方法与深度学习概论     最小二乘法完整实践理论    感知机    统计学与深度学习中的回归</h5><h5 id="支持向量机-FM与FFM…-k近邻算法-决策树-随机森林-极限树-提升算法-xgboost"><a href="#%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA-FM%E4%B8%8EFFM%E2%80%A6-k%E8%BF%91%E9%82%BB%E7%AE%97%E6%B3%95-%E5%86%B3%E7%AD%96%E6%A0%91-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97-%E6%9E%81%E9%99%90%E6%A0%91-%E6%8F%90%E5%8D%87%E7%AE%97%E6%B3%95-xgboost" class="headerlink" title="支持向量机    FM与FFM…    k近邻算法    决策树    随机森林    极限树    提升算法    xgboost"></a>支持向量机    FM与FFM…    k近邻算法    决策树    随机森林    极限树    提升算法    xgboost</h5><h5 id="lightgbm-catboost-EM算法以及推广-朴素贝叶斯-循环神经网络-隐尔马可夫模型"><a href="#lightgbm-catboost-EM%E7%AE%97%E6%B3%95%E4%BB%A5%E5%8F%8A%E6%8E%A8%E5%B9%BF-%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF-%E5%BE%AA%E7%8E%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-%E9%9A%90%E5%B0%94%E9%A9%AC%E5%8F%AF%E5%A4%AB%E6%A8%A1%E5%9E%8B" class="headerlink" title="lightgbm    catboost    EM算法以及推广    朴素贝叶斯    循环神经网络    隐尔马可夫模型"></a>lightgbm    catboost    EM算法以及推广    朴素贝叶斯    循环神经网络    隐尔马可夫模型</h5><h5 id="卷积神经网络-条件随机场-监督学习方法总结-无监督学习概论-强化学习"><a href="#%E5%8D%B7%E7%A7%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-%E6%9D%A1%E4%BB%B6%E9%9A%8F%E6%9C%BA%E5%9C%BA-%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E6%80%BB%E7%BB%93-%E6%97%A0%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0%E6%A6%82%E8%AE%BA-%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0" class="headerlink" title="卷积神经网络    条件随机场    监督学习方法总结    无监督学习概论    强化学习"></a>卷积神经网络    条件随机场    监督学习方法总结    无监督学习概论    强化学习</h5><h5 id="autoML"><a href="#autoML" class="headerlink" title="autoML"></a>autoML</h5><a id="more"></a>
 
@@ -30,19 +43,9 @@
 <h5 id="概要"><a href="#%E6%A6%82%E8%A6%81" class="headerlink" title="概要"></a>概要</h5><p>​            本文，主要通过李航-统计学与吴恩达-深度学习，主要对数据挖掘全蓝图概要。写作顺序，如目录：由简至繁，且相互之间关联顺序，进行归纳总结以及代码实践。</p>
 <h5 id="总结"><a href="#%E6%80%BB%E7%BB%93" class="headerlink" title="总结"></a>总结</h5><p>​            还没有开始写正文，哈哈哈！希望能够把所想以及所知的，能够以逻辑清晰的顺序写出。</p>
 
-      
+
     </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/statistics/">statistics</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/09/vim%E6%8A%80%E5%B7%A7/">vim技巧</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/19/chapter1-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E6%A6%82%E8%AE%BA/">chapter1-统计学习与深度学习方法概论</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a class="" href="#%E6%9D%8E%E8%88%AA-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B8%8E%E5%90%B4%E6%81%A9%E8%BE%BE-%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%90%86%E8%AE%BA%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%AE%9E%E8%B7%B5">李航-统计学与吴恩达-深度学习理论与代码实践</a><a class="" href="#%E7%9B%AE%E5%BD%95">目录</a><a class="" href="#%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%A6%82%E8%AE%BA-%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95%E5%AE%8C%E6%95%B4%E5%AE%9E%E8%B7%B5%E7%90%86%E8%AE%BA-%E6%84%9F%E7%9F%A5%E6%9C%BA-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E4%B8%AD%E7%9A%84%E5%9B%9E%E5%BD%92">统计学习方法与深度学习概论 最小二乘法完整实践理论 感知机 统计学与深度学习中的回归</a><a class="" href="#%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA-FM%E4%B8%8EFFM%E2%80%A6-k%E8%BF%91%E9%82%BB%E7%AE%97%E6%B3%95-%E5%86%B3%E7%AD%96%E6%A0%91-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97-%E6%9E%81%E9%99%90%E6%A0%91-%E6%8F%90%E5%8D%87%E7%AE%97%E6%B3%95-xgboost">支持向量机 FM与FFM… k近邻算法 决策树 随机森林 极限树 提升算法 xgboost</a><a class="" href="#lightgbm-catboost-EM%E7%AE%97%E6%B3%95%E4%BB%A5%E5%8F%8A%E6%8E%A8%E5%B9%BF-%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF-%E5%BE%AA%E7%8E%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-%E9%9A%90%E5%B0%94%E9%A9%AC%E5%8F%AF%E5%A4%AB%E6%A8%A1%E5%9E%8B">lightgbm catboost EM算法以及推广 朴素贝叶斯 循环神经网络 隐尔马可夫模型</a><a class="" href="#%E5%8D%B7%E7%A7%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-%E6%9D%A1%E4%BB%B6%E9%9A%8F%E6%9C%BA%E5%9C%BA-%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E6%80%BB%E7%BB%93-%E6%97%A0%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0%E6%A6%82%E8%AE%BA-%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0">卷积神经网络 条件随机场 监督学习方法总结 无监督学习概论 强化学习</a><a class="" href="#autoML">autoML</a><a class="" href="#%E5%BA%8F%E8%A8%80">序言</a><a class="" href="#%E6%A6%82%E8%A6%81">概要</a><a class="" href="#%E6%80%BB%E7%BB%93">总结</a></nav></aside></div></main>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/statistics/">statistics</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/11/09/vim%E6%8A%80%E5%B7%A7/">vim技巧</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/11/19/chapter1-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E6%A6%82%E8%AE%BA/">chapter1-统计学习与深度学习方法概论</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#%E6%9D%8E%E8%88%AA-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B8%8E%E5%90%B4%E6%81%A9%E8%BE%BE-%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%90%86%E8%AE%BA%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%AE%9E%E8%B7%B5">李航-统计学与吴恩达-深度学习理论与代码实践</a><a href="#%E7%9B%AE%E5%BD%95">目录</a><a href="#%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%A6%82%E8%AE%BA-%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95%E5%AE%8C%E6%95%B4%E5%AE%9E%E8%B7%B5%E7%90%86%E8%AE%BA-%E6%84%9F%E7%9F%A5%E6%9C%BA-%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B8%8E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E4%B8%AD%E7%9A%84%E5%9B%9E%E5%BD%92">统计学习方法与深度学习概论 最小二乘法完整实践理论 感知机 统计学与深度学习中的回归</a><a href="#%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA-FM%E4%B8%8EFFM%E2%80%A6-k%E8%BF%91%E9%82%BB%E7%AE%97%E6%B3%95-%E5%86%B3%E7%AD%96%E6%A0%91-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97-%E6%9E%81%E9%99%90%E6%A0%91-%E6%8F%90%E5%8D%87%E7%AE%97%E6%B3%95-xgboost">支持向量机 FM与FFM… k近邻算法 决策树 随机森林 极限树 提升算法 xgboost</a><a href="#lightgbm-catboost-EM%E7%AE%97%E6%B3%95%E4%BB%A5%E5%8F%8A%E6%8E%A8%E5%B9%BF-%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF-%E5%BE%AA%E7%8E%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-%E9%9A%90%E5%B0%94%E9%A9%AC%E5%8F%AF%E5%A4%AB%E6%A8%A1%E5%9E%8B">lightgbm catboost EM算法以及推广 朴素贝叶斯 循环神经网络 隐尔马可夫模型</a><a href="#%E5%8D%B7%E7%A7%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C-%E6%9D%A1%E4%BB%B6%E9%9A%8F%E6%9C%BA%E5%9C%BA-%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E6%80%BB%E7%BB%93-%E6%97%A0%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0%E6%A6%82%E8%AE%BA-%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0">卷积神经网络 条件随机场 监督学习方法总结 无监督学习概论 强化学习</a><a href="#autoML">autoML</a><a href="#%E5%BA%8F%E8%A8%80">序言</a><a href="#%E6%A6%82%E8%A6%81">概要</a><a href="#%E6%80%BB%E7%BB%93">总结</a></nav></aside></div></main>
 <footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
 </body>
 </html>

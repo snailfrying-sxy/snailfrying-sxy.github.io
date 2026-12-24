@@ -1,2 +1,5 @@
-
 .idea/
+public/
+__pycache__/
+.venv/
+node_modules/

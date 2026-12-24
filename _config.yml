@@ -1,0 +1,12 @@
+{
+  "title": "Snail Life",
+  "url": "https://snailfrying-sxy.github.io",
+  "description": "记录算法、数据与生活中的发现。",
+  "author": "snailfrying",
+  "language": "zh-CN",
+  "source_dir": "source",
+  "public_dir": "public",
+  "permalink": ":year/:month/:day/:title/",
+  "theme": "snail-life",
+  "timezone": "Asia/Shanghai"
+}
