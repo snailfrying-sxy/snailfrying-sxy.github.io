@@ -9,7 +9,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 PUBLIC=ROOT/"public"
-count=len(json.loads((PUBLIC/"search-index.json").read_text(encoding="utf8"))["posts"])
+posts=json.loads((PUBLIC/"search-index.json").read_text(encoding="utf8"))["posts"]
+count=len(posts)
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -33,10 +34,10 @@ try:
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),path
         go("/",".project-story")
         assert page.locator(".project-story").count() == 4
-        assert page.locator(".navigation-links a").evaluate_all("(links) => links.map(link => link.pathname)") == ["/", "/articles/", "/archives/"]
+        assert page.locator(".navigation-links a").evaluate_all("(links) => links.map(link => link.pathname)") == ["/", "/articles/", "/archives/", "/open-source/"]
         assert page.locator(".project-story").first.locator('a[href*="bookmate-local-reading-companion"]').is_visible()
         go("/articles/",".post-card")
-        assert page.locator(".post-card").count()==min(5,count)
+        assert page.locator(".post-card").count()==min(15,count)
         page.click(".nav-search")
         page.locator(".search-status").filter(has_text=str(count)).wait_for(timeout=10000)
         page.fill(".search-field","梯度")
@@ -51,10 +52,24 @@ try:
         go("/categories/Python/",".archive-row")
         go("/2020/12/02/github-ssh-免密登录/",".article-body")
         go("/2019/11/20/chapter3-感知机/",".katex")
-        go("/archives/",".archive-row")
-        go("/archives/page/4/",".archive-page .archive-row")
+        go("/archives/",".archive-year-group .archive-row")
+        assert page.locator(".archive-row").count()==min(25,count)
+        assert page.locator(".archive-years a").count()==len({p["date"][:4] for p in posts})
+        go("/archives/page/3/",".archive-page .archive-row")
         assert page.locator(".archive-year-group h2").first.is_visible()
         assert page.locator(".archive-summary").first.is_visible()
+        go("/open-source/",".recommendation-card")
+        assert page.locator(".recommendation-card").count()==23
+        assert page.locator(".recommendation-group").count()==6
+        page.locator('.recommendation-nav a[href="#testing"]').click()
+        assert page.url.endswith("#testing")
+        assert page.get_by_role("link",name="playwright",exact=True).get_attribute("href")=="https://github.com/microsoft/playwright"
+        page.locator(".recommendation-method summary").click()
+        assert page.locator(".recommendation-method").get_attribute("open") is not None
+        go("/page/2/",".post-card")
+        assert page.locator(".post-card").count()==min(15,count-15)
+        go("/archives/page/13/",".page-surface")
+        assert page.locator('link[rel="canonical"]').get_attribute("href").endswith("/archives/page/3/")
         go("/404.html",".missing-page")
         article_path = "/2020/12/31/Spark-2-2-0-ALS-recommend-scala/"
         go(article_path, ".article-description")
@@ -199,8 +214,10 @@ try:
         page.locator(".search-result").first.wait_for(timeout=8000)
         page.keyboard.press("Escape")
         go("/2019/11/20/chapter3-感知机/",".katex")
+        go("/open-source/",".recommendation-card")
+        assert page.locator(".recommendation-cards").first.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 1
         assert not errors,errors
-        print("PASS: desktop and mobile navigation, search, math, 404, reader controls, silent Live2D, sharing, comment threads and live-service fallback")
+        print("PASS: desktop and mobile navigation, recommendations, pagination, search, math, 404, reader controls, silent Live2D, sharing, comment threads and live-service fallback")
         browser.close()
 finally:
     server.shutdown()

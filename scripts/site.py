@@ -5,6 +5,7 @@ Run python scripts/site.py build, check, or serve from the project root.
 from __future__ import annotations
 
 from collections import defaultdict, Counter
+from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -25,6 +26,7 @@ SITE = CONFIG["url"].rstrip("/")
 NAME = CONFIG["title"]
 POST_DIR = ROOT / "source" / "_posts"
 MANIFEST = ROOT / "source" / "posts.json"
+RECOMMENDATIONS = ROOT / "source" / "recommendations.json"
 RETIREMENTS = {
     "/2019/10/07/hello-world/": "/2019/10/07/snaillife/",
     "/2019/10/07/mxLibraryLog/": None,
@@ -35,8 +37,10 @@ RETIREMENTS = {
 }
 TEMPLATE = ROOT / "themes" / "snail-life" / "layout.html"
 PAGE_SIZE = 5
+ARTICLE_PAGE_SIZE = 15
+ARCHIVE_PAGE_SIZE = 25
 IMAGE = "/images/ridge.jpg"
-VERSION = "20261225.3"
+VERSION = "20261225.4"
 PROFILE_NOTE = "您心底所憧憬的事物，一定在某个维度发生。"
 
 def esc(value):
@@ -76,7 +80,7 @@ def read_posts():
     return sorted(posts, key=lambda p: p["date"], reverse=True)
 
 def nav(path):
-    items = [("/", "主页"), ("/articles/", "文章"), ("/archives/", "归档")]
+    items = [("/", "主页"), ("/articles/", "文章"), ("/archives/", "归档"), ("/open-source/", "开源推荐")]
     selected = next((target for target, _ in items[1:] if path.startswith(target)), "/")
     if path != "/" and selected == "/":
         selected = "/articles/"
@@ -282,6 +286,69 @@ def topics(posts,key):
             entry["count"]+=1
     return sorted(result.values(),key=lambda x:(-x["count"],x["name"].casefold()))
 
+def recommendations(posts):
+    data = json.loads(RECOMMENDATIONS.read_text(encoding="utf8"))
+    checked = date.fromisoformat(data["checked"])
+    routes = {post["url"].strip("/").rsplit("/", 1)[-1]: post["url"] for post in posts}
+
+    def score(project):
+        push_age = max(0, (checked - date.fromisoformat(project["pushed"])).days)
+        activity = 1 / (1 + push_age / 30)
+        popularity = min(1, math.log10(1 + project["stars"]) / 5)
+        adoption = min(1, math.log10(1 + project["forks"]) / 4)
+        saved = project.get("saved", {})
+        if not saved:
+            age = max(0, (checked - date.fromisoformat(project["created"])).days)
+            freshness = max(0, 1 - age / 31)
+            return activity * .40 + popularity * .30 + adoption * .15 + freshness * .15
+        star_age = max(0, (checked - date.fromisoformat(max(saved.values()))).days)
+        return activity * .35 + popularity * .30 + adoption * .15 + .15 / (1 + star_age / 180) + .025 * len(saved)
+
+    def section(group):
+        cards = []
+        for project in sorted(group["projects"], key=lambda item: (-score(item), item["repo"].casefold())):
+            repo = project["repo"]
+            if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo, flags=re.ASCII):
+                raise ValueError("Invalid recommendation repository: " + repo)
+            saved = project.get("saved", {})
+            origin = f'创建于 {project["created"]}'
+            if saved:
+                origin = "两个账号均收藏" if len(saved) == 2 else f"{next(iter(saved))} 收藏"
+            article_url = routes.get(project.get("article"))
+            related = link("相关文章 →", article_url) if article_url else ""
+            cards.append(f"""<article class="recommendation-card">
+<h3><a href="https://github.com/{esc(repo)}">{esc(repo.split("/", 1)[1])} <span aria-hidden="true">↗</span></a></h3>
+<p class="recommendation-owner">{esc(repo.split("/", 1)[0])} · {esc(origin)}</p>
+<p class="recommendation-summary">{esc(project["summary"])}</p>
+<dl class="recommendation-metrics"><div><dt>Star</dt><dd>{project["stars"]:,}</dd></div><div><dt>Fork</dt><dd>{project["forks"]:,}</dd></div><div><dt>最近推送</dt><dd><time datetime="{esc(project["pushed"])}">{esc(project["pushed"])}</time></dd></div></dl>
+<div class="recommendation-footer"><span>{esc(project["license"])}</span>{related}</div></article>""")
+        return f"""<section class="recommendation-group" id="{esc(group["id"])}">
+<header><h2>{esc(group["title"])}</h2><p>{esc(group["description"])}</p></header>
+<div class="recommendation-cards">{"".join(cards)}</div></section>"""
+
+    groups = data["groups"] + [{
+        "id": "discovery",
+        "title": "近期发现",
+        "description": "GitHub 上近 30 天创建、已获得社区关注的项目，来自公开仓库搜索。",
+        "projects": data["discovery"],
+    }]
+    total = sum(len(group["projects"]) for group in data["groups"])
+    category_links = "".join(f'<a href="#{esc(group["id"])}">{esc(group["title"])}</a>' for group in groups)
+    account_links = " · ".join(
+        f'<a href="https://github.com/{esc(account)}?tab=stars">{esc(account)}（{count:,}）</a>'
+        for account, count in data["accounts"].items()
+    )
+    return f"""<div class="shell recommendations-page">
+<header class="recommendation-heading"><h1>开源推荐</h1>
+<p>从我两个 GitHub 账号的收藏中，挑些值得打开试试的开源工具。按用途找，可以直接去仓库，也可以顺着相关文章继续读。</p>
+<p class="recommendation-snapshot">从 {data["unique"]:,} 个收藏仓库精选 {total} 个 · 数据采集于 <time datetime="{checked}">{checked}</time></p></header>
+<nav class="recommendation-nav" aria-label="推荐分类">{category_links}</nav>
+{"".join(section(group) for group in groups)}
+<details class="recommendation-method"><summary>排序方式与数据来源</summary>
+<p>收藏项目先按用途筛选，再按最近推送 35%、Star 30%、Fork 15%、收藏时间 15%、收藏账号数 5% 排序。Star 和 Fork 采用对数，降低头部项目的数量优势。</p>
+<p>近期发现以创建于近 30 天的公开仓库为候选，按推送时间、Star、Fork 和创建时间综合排序。收藏记录用于核实来源。部分工具有站内实践文章。</p>
+<p>{account_links} · <a href="https://github.com/trending?since=weekly">GitHub Trending 周榜 ↗</a></p></details></div>"""
+
 def home(posts):
     reading_paths = (
         ("泊舟 BookMate Local", "bookmate-local", "给一本还没读完的书留一间书房。读到哪里、在意什么，都可以在下一次对话中接着谈。",
@@ -312,13 +379,13 @@ def home(posts):
 
 def article_list(items, number, total, tags, profile):
     return (
-        '<div class="shell home-layout"><section><div class="section-heading"><h1>文章</h1>'
+        '<div class="shell home-layout article-index"><section><div class="section-heading"><h1>文章</h1>'
         '<a href="/archives/">查看归档 →</a></div><div class="post-list">'
         + ''.join(card(p) for p in items) + '</div>' + paginate("/", number, total, first="/articles/")
         + f'</section><aside class="home-rail" aria-label="博客概览">{profile}{topic_panel(tags)}</aside></div>'
     )
 
-def listing(title, items, base, number,total, item_count):
+def listing(title, items, base, number, total, item_count, archive_years=()):
     years=defaultdict(list)
     for p in items:years[p["date"][:4]].append(p)
     timeline = base.startswith("/archives/")
@@ -333,10 +400,15 @@ def listing(title, items, base, number,total, item_count):
                 f'<span class="archive-copy"><strong>{esc(p["title"])}</strong>{summary}</span>'
                 '<span aria-hidden="true">↗</span></a>'
             )
-        sections.append(f'<section class="archive-year-group"><h2>{year}</h2><div>{"".join(rows)}</div></section>')
+        sections.append(f'<section class="archive-year-group" id="year-{year}"><h2>{year}</h2><div>{"".join(rows)}</div></section>')
     cls = " archive-page" if timeline else ""
     intro = f'共 {item_count} 篇文章' if total == 1 else f'共 {item_count} 篇文章 · 第 {number} / {total} 页'
-    return f'<section class="shell page-surface{cls}"><header class="page-heading"><h1>{esc(title)}</h1><p class="page-intro">{intro}</p></header>{"".join(sections)}{paginate(base,number,total)}</section>'
+    year_links = ""
+    if archive_years:
+        year_links = '<nav class="archive-years" aria-label="按年份查找">' + "".join(
+            f'<a href="/archives/{year}/">{year}</a>' for year in archive_years
+        ) + '</nav>'
+    return f'<section class="shell page-surface{cls}"><header class="page-heading"><h1>{esc(title)}</h1><p class="page-intro">{intro}</p>{year_links}</header>{"".join(sections)}{paginate(base,number,total)}</section>'
 
 def build(output:Path):
     posts=read_posts()
@@ -353,6 +425,7 @@ def build(output:Path):
     groups=defaultdict(list)
     labels={"/articles/":"文章","/archives/":"文章归档"}
     add("/","首页","从泊舟、Flowers 等作品出发，阅读 Snail Life 的项目手记、算法笔记、模型部署实践和生活随想。",home(posts))
+    add("/open-source/", "开源推荐", "从两个 GitHub 账号的 Star 收藏中精选开源工具，按 AI 编程、模型推理、软件测试、文档与数据等方向浏览。", recommendations(posts))
     for p in posts:
         groups["/articles/"].append(p);groups["/archives/"].append(p)
         year=p["date"][:4]; month=p["date"][5:7]
@@ -364,31 +437,40 @@ def build(output:Path):
                 if item["url"] in seen:continue
                 groups[item["url"]].append(p);labels[item["url"]]=item["name"]
                 seen.add(item["url"])
+    archive_years = sorted({p["date"][:4] for p in posts}, reverse=True)
     for base,items in groups.items():
-        total=max(1,math.ceil(len(items)/PAGE_SIZE))
+        page_size = ARTICLE_PAGE_SIZE if base == "/articles/" else ARCHIVE_PAGE_SIZE if base.startswith("/archives/") else PAGE_SIZE
+        total=max(1,math.ceil(len(items)/page_size))
         for n in range(1,total+1):
             path=base if n==1 else base+f"page/{n}/"
             if base == "/articles/" and n > 1:
                 path = f"/page/{n}/"
-            selected=items[(n-1)*PAGE_SIZE:n*PAGE_SIZE]
+            selected=items[(n-1)*page_size:n*page_size]
             title=labels[base]+(f" 第 {n} 页" if n>1 else "")
             desc=f"{NAME} {title}，共 {len(items)} 篇文章。浏览算法、数据和生活笔记。"
-            main=article_list(selected,n,total,tags,profile) if base=="/articles/" else listing(title,selected,base,n,total,len(items))
+            main = (article_list(selected, n, total, tags, profile) if base == "/articles/"
+                    else listing(title, selected, base, n, total, len(items), archive_years if base == "/archives/" else ()))
             add(path,title,desc,main)
     # Keep the old index URLs as entry points to the archive.
     for key in ("tags", "categories"):
         add(f"/{key}/","文章归档","在文章归档中继续浏览 Snail Life。",'<section class="shell page-surface"><h1>文章归档</h1><a href="/archives/">浏览时间线 →</a></section>',noindex=True,canonical="/archives/")
     add("/404.html","页面不存在","页面不存在，返回 Snail Life。",'<section class="shell page-surface missing-page"><h1>404</h1><p>这篇文章暂时不在这里。</p><a href="/">返回 Snail Life →</a></section>',noindex=True)
-    # Preserve historical URLs whose final pagination page moved after metadata cleanup.
+    # Include the old five-item pages, even after the longer lists replace them.
     legacy=json.loads((ROOT/"source"/"legacy-routes.json").read_text(encoding="utf8"))
     for old in sorted(set(legacy) | RETIREMENTS.keys()):
         key=route_file(old)
         if key in pages:continue
         if any(p.casefold()==key.casefold() for p in pages):continue
-        match=re.match(r"^(.*?)/page/\d+/$",old)
+        match=re.match(r"^(.*?)/page/(\d+)/$",old)
         target=(match[1]+"/") if match else "/archives/"
         if old.startswith("/page/"):
             target = "/articles/"
+        if match and target in groups and (target == "/articles/" or target.startswith("/archives/")):
+            page_size = ARTICLE_PAGE_SIZE if target == "/articles/" else ARCHIVE_PAGE_SIZE
+            old_offset = (int(match[2]) - 1) * PAGE_SIZE
+            page_number = min(old_offset, len(groups[target]) - 1) // page_size + 1
+            if page_number > 1:
+                target = ("/" if target == "/articles/" else target) + f"page/{page_number}/"
         if route_file(target) not in pages:target="/archives/"
         if old in RETIREMENTS:
             next_url = RETIREMENTS[old]

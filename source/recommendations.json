@@ -1,0 +1,324 @@
+{
+  "checked": "2026-12-25",
+  "accounts": {
+    "snailfrying": 850,
+    "snailfrying-sxy": 55
+  },
+  "unique": 889,
+  "groups": [
+    {
+      "id": "coding",
+      "title": "AI 编程",
+      "description": "从命令行协作到代码审查。",
+      "projects": [
+        {
+          "repo": "openai/codex",
+          "stars": 139972,
+          "forks": 22171,
+          "pushed": "2026-12-25",
+          "created": "2025-04-13",
+          "license": "Apache-2.0",
+          "summary": "在终端阅读仓库、修改代码和运行测试，适合从一次范围明确的修复开始。",
+          "saved": {
+            "snailfrying": "2025-06-27",
+            "snailfrying-sxy": "2026-08-24"
+          },
+          "article": "agent-continuous-evolution"
+        },
+        {
+          "repo": "obra/superpowers",
+          "stars": 343446,
+          "forks": 30411,
+          "pushed": "2026-12-24",
+          "created": "2025-10-09",
+          "license": "MIT",
+          "summary": "将任务拆解、测试驱动和代码审查整理成可复用的编码技能。",
+          "saved": {
+            "snailfrying": "2026-01-12",
+            "snailfrying-sxy": "2026-09-02"
+          }
+        },
+        {
+          "repo": "garrytan/gstack",
+          "stars": 145711,
+          "forks": 21522,
+          "pushed": "2026-12-25",
+          "created": "2026-03-11",
+          "license": "MIT",
+          "summary": "用配套技能串联代码审查、QA 和交付，适合完善已有的编码工作流。",
+          "saved": {
+            "snailfrying": "2026-05-26",
+            "snailfrying-sxy": "2026-09-02"
+          }
+        },
+        {
+          "repo": "anomalyco/opencode",
+          "stars": 236123,
+          "forks": 32632,
+          "pushed": "2026-12-25",
+          "created": "2025-04-30",
+          "license": "MIT",
+          "summary": "可接入不同模型的开源终端编程助手，适合对比不同模型的代码协作体验。",
+          "saved": {
+            "snailfrying": "2026-01-05"
+          }
+        },
+        {
+          "repo": "mattpocock/skills",
+          "stars": 357120,
+          "forks": 30240,
+          "pushed": "2026-12-23",
+          "created": "2026-02-03",
+          "license": "MIT",
+          "summary": "把需求澄清、问题拆解和软件工程实践写成可复用的技能。",
+          "saved": {
+            "snailfrying": "2026-05-14",
+            "snailfrying-sxy": "2026-09-02"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inference",
+      "title": "模型推理",
+      "description": "从电脑上的本地模型到 GPU 推理服务。",
+      "projects": [
+        {
+          "repo": "ggml-org/llama.cpp",
+          "stars": 140620,
+          "forks": 27813,
+          "pushed": "2026-12-25",
+          "created": "2023-03-10",
+          "license": "MIT",
+          "summary": "在 CPU、GPU 等设备运行 GGUF 模型，适合比较不同量化方案的资源占用。",
+          "saved": {
+            "snailfrying": "2025-03-04"
+          },
+          "article": "llm-quantization-industrial-workflow"
+        },
+        {
+          "repo": "vllm-project/vllm",
+          "stars": 99558,
+          "forks": 26788,
+          "pushed": "2026-12-25",
+          "created": "2023-02-09",
+          "license": "Apache-2.0",
+          "summary": "提供高吞吐模型推理服务，适合用真实并发测试请求延迟和吞吐。",
+          "saved": {
+            "snailfrying": "2024-03-19"
+          },
+          "article": "llm-inference-framework-survey"
+        },
+        {
+          "repo": "sgl-project/sglang",
+          "stars": 40193,
+          "forks": 11963,
+          "pushed": "2026-12-25",
+          "created": "2024-01-08",
+          "license": "Apache-2.0",
+          "summary": "搭建高性能模型推理服务，适合比较前缀缓存和推测解码的收益。",
+          "saved": {
+            "snailfrying": "2025-02-19"
+          },
+          "article": "qwen4-sglang-spark"
+        },
+        {
+          "repo": "NVIDIA/Model-Optimizer",
+          "stars": 5866,
+          "forks": 897,
+          "pushed": "2026-12-25",
+          "created": "2024-04-23",
+          "license": "Apache-2.0",
+          "summary": "针对 NVIDIA 部署栈做模型量化和压缩，适合用固定任务评估精度变化。",
+          "saved": {
+            "snailfrying-sxy": "2026-10-29"
+          },
+          "article": "llm-quantization-industrial-workflow"
+        },
+        {
+          "repo": "vllm-project/speculators",
+          "stars": 1046,
+          "forks": 341,
+          "pushed": "2026-12-25",
+          "created": "2025-04-08",
+          "license": "Apache-2.0",
+          "summary": "构建和评估推测解码方案，适合比较草稿模型的接受率与端到端速度。",
+          "saved": {
+            "snailfrying-sxy": "2026-10-29"
+          },
+          "article": "draft-model-finetuning"
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "软件测试",
+      "description": "覆盖浏览器、接口和页面排查。",
+      "projects": [
+        {
+          "repo": "microsoft/playwright",
+          "stars": 103377,
+          "forks": 7299,
+          "pushed": "2026-12-25",
+          "created": "2019-11-15",
+          "license": "Apache-2.0",
+          "summary": "用 Chromium、Firefox 和 WebKit 跑网页回归，适合覆盖截图、移动端和关键交互。",
+          "saved": {
+            "snailfrying": "2025-07-14"
+          }
+        },
+        {
+          "repo": "hoppscotch/hoppscotch",
+          "stars": 81214,
+          "forks": 6342,
+          "pushed": "2026-12-14",
+          "created": "2019-08-21",
+          "license": "MIT",
+          "summary": "整理接口请求与测试环境，适合复现接口问题、共享请求样例。",
+          "saved": {
+            "snailfrying": "2025-10-27"
+          }
+        },
+        {
+          "repo": "ChromeDevTools/chrome-devtools-mcp",
+          "stars": 64663,
+          "forks": 4586,
+          "pushed": "2026-12-24",
+          "created": "2025-09-11",
+          "license": "BSD-3-Clause",
+          "summary": "让 Agent 读取 Chrome 的控制台、网络和性能数据，辅助排查页面故障。",
+          "saved": {
+            "snailfrying": "2026-05-26"
+          }
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "文档与数据",
+      "description": "把非结构化内容变成可以检查和处理的输入。",
+      "projects": [
+        {
+          "repo": "microsoft/markitdown",
+          "stars": 204318,
+          "forks": 15709,
+          "pushed": "2026-12-14",
+          "created": "2024-11-13",
+          "license": "MIT",
+          "summary": "把常见办公文件转成 Markdown，适合在入库前检查表格和正文的提取结果。",
+          "saved": {
+            "snailfrying": "2025-02-19"
+          }
+        },
+        {
+          "repo": "PaddlePaddle/PaddleOCR",
+          "stars": 94955,
+          "forks": 11851,
+          "pushed": "2026-12-03",
+          "created": "2020-05-08",
+          "license": "Apache-2.0",
+          "summary": "从扫描件、图片和 PDF 中提取文本，适合用真实样本评估版面和识别质量。",
+          "saved": {
+            "snailfrying": "2025-09-26"
+          }
+        },
+        {
+          "repo": "HumanSignal/label-studio",
+          "stars": 28924,
+          "forks": 3838,
+          "pushed": "2026-12-25",
+          "created": "2019-06-19",
+          "license": "Apache-2.0",
+          "summary": "在统一界面中标注文本、图像等数据，适合建立标注与复核流程。",
+          "saved": {
+            "snailfrying-sxy": "2026-08-05"
+          }
+        },
+        {
+          "repo": "CVHub520/X-AnyLabeling",
+          "stars": 11214,
+          "forks": 1247,
+          "pushed": "2026-12-21",
+          "created": "2023-05-23",
+          "license": "GPL-3.0",
+          "summary": "桌面标注工具，适合用模型辅助图像标注，再人工检查边界与类别。",
+          "saved": {
+            "snailfrying-sxy": "2026-10-15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "title": "桌面与效率",
+      "description": "处理日常窗口、截图、网页和知识库。",
+      "projects": [
+        {
+          "repo": "microsoft/PowerToys",
+          "stars": 142921,
+          "forks": 8794,
+          "pushed": "2026-12-25",
+          "created": "2019-05-01",
+          "license": "MIT",
+          "summary": "一组 Windows 实用工具，适合快速排列窗口、批量重命名或提取屏幕文字。",
+          "saved": {
+            "snailfrying": "2026-01-13"
+          }
+        },
+        {
+          "repo": "tw93/Pake",
+          "stars": 64732,
+          "forks": 13180,
+          "pushed": "2026-12-24",
+          "created": "2022-10-14",
+          "license": "GPL-3.0",
+          "summary": "将经常访问的网站打包为桌面应用，适合固定使用的独立网页工具。",
+          "saved": {
+            "snailfrying": "2026-06-23"
+          }
+        },
+        {
+          "repo": "refactoringhq/tolaria",
+          "stars": 20735,
+          "forks": 1440,
+          "pushed": "2026-12-25",
+          "created": "2026-02-14",
+          "license": "AGPL-3.0",
+          "summary": "用桌面应用管理本地 Markdown 知识库，适合长期积累可迁移的笔记。",
+          "saved": {
+            "snailfrying": "2026-07-01"
+          }
+        }
+      ]
+    }
+  ],
+  "discovery": [
+    {
+      "repo": "rokartur/rscode",
+      "stars": 15976,
+      "forks": 1024,
+      "pushed": "2026-12-25",
+      "created": "2026-11-25",
+      "license": "Apache-2.0",
+      "summary": "一个以 Rust 重做 VS Code 的项目，适合观察新编辑器对扩展和日常开发流程的支持。"
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "stars": 37816,
+      "forks": 2908,
+      "pushed": "2026-12-25",
+      "created": "2026-12-02",
+      "license": "GPL-3.0",
+      "summary": "用 Rust 实现的命令行 3D 建模引擎，适合关注脚本化建模和几何处理的人。"
+    },
+    {
+      "repo": "nvdriver/nvdriver",
+      "stars": 10310,
+      "forks": 1306,
+      "pushed": "2026-12-25",
+      "created": "2026-11-27",
+      "license": "MIT",
+      "summary": "以 Rust 开发的 NVIDIA GPU 驱动，适合跟踪系统层面的实现进展和硬件兼容情况。"
+    }
+  ]
+}
