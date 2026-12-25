@@ -3,12 +3,12 @@
   "name": "shizuku",
   "model": "moc/shizuku.moc",
   "textures": [
-    "moc/shizuku.1024/texture_00.png",
-    "moc/shizuku.1024/texture_01.png",
-    "moc/shizuku.1024/texture_02.png",
-    "moc/shizuku.1024/texture_03.png",
-    "moc/shizuku.1024/texture_04.png",
-    "moc/shizuku.1024/texture_05.png"
+    "moc/shizuku.1024/texture_00.webp",
+    "moc/shizuku.1024/texture_01.webp",
+    "moc/shizuku.1024/texture_02.webp",
+    "moc/shizuku.1024/texture_03.webp",
+    "moc/shizuku.1024/texture_04.webp",
+    "moc/shizuku.1024/texture_05.webp"
   ],
   "physics": "shizuku.physics.json",
   "pose": "shizuku.pose.json",

@@ -113,18 +113,43 @@ function setupCompanion() {
   try { choice = sessionStorage.getItem("snail-companion"); } catch {}
   let frame;
   let timer;
+  let startTimer;
+  let paintFrame;
+  let pointerFrame;
+  let pointer;
 
   function updateAnimation() {
     if (stage.hidden || document.hidden || reduced.matches) {
+      clearTimeout(startTimer);
+      startTimer = undefined;
+      cancelAnimationFrame(paintFrame);
+      paintFrame = undefined;
       clearTimeout(timer);
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = undefined;
+      pointer = undefined;
       frame?.remove();
       frame = undefined;
       stage.classList.remove("is-animated");
       return;
     }
-    if (frame) return;
+    if (!frame && startTimer === undefined && paintFrame === undefined) {
+      // Allow the first paint and its image request to get a head start.
+      paintFrame = requestAnimationFrame(() => {
+        paintFrame = undefined;
+        startTimer = setTimeout(startAnimation, 1000);
+      });
+    }
+  }
+
+  function startAnimation() {
+    cancelAnimationFrame(paintFrame);
+    paintFrame = undefined;
+    clearTimeout(startTimer);
+    startTimer = undefined;
+    if (frame || stage.hidden || document.hidden || reduced.matches) return;
     frame = document.createElement("iframe");
-    frame.src = "/live2dw/companion.html?v=2";
+    frame.src = "/live2dw/companion.html?v=4";
     frame.title = "Live2D 看板娘";
     frame.tabIndex = -1;
     frame.referrerPolicy = "no-referrer";
@@ -140,7 +165,8 @@ function setupCompanion() {
     const shown = choice === "on" || (choice !== "off" && wide.matches);
     stage.hidden = !shown;
     toggle.setAttribute("aria-expanded", String(shown));
-    toggle.textContent = shown ? "收起看板娘" : "看板娘";
+    toggle.setAttribute("aria-label", shown ? "收起看板娘" : "显示看板娘");
+    toggle.title = shown ? "收起看板娘" : "显示看板娘";
     updateAnimation();
   }
   addEventListener("message", (event) => {
@@ -149,11 +175,28 @@ function setupCompanion() {
       stage.classList.add("is-animated");
     }
   });
+  function sendInput(type, x, y) {
+    frame?.contentWindow?.postMessage({ type, x, y }, location.origin);
+  }
+
+  addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || !stage.classList.contains("is-animated")) return;
+    pointer = event;
+    if (pointerFrame !== undefined) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = undefined;
+      const bounds = stage.getBoundingClientRect();
+      sendInput("companion-look", pointer.clientX - bounds.left, pointer.clientY - bounds.top);
+    });
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => sendInput("companion-reset"));
+  stage.addEventListener("pointerdown", startAnimation, { passive: true });
   companion.hidden = false;
   toggle.addEventListener("click", () => {
     choice = stage.hidden ? "on" : "off";
     try { sessionStorage.setItem("snail-companion", choice); } catch {}
     render();
+    if (choice === "on") startAnimation();
   });
   wide.addEventListener("change", render);
   reduced.addEventListener("change", updateAnimation);

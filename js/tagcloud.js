@@ -4,7 +4,8 @@
   const canvas = document.getElementById("tag-cloud-canvas");
   const links = document.getElementById("tag-cloud-links");
   const toggle = document.querySelector(".tag-view-toggle");
-  if (!canvas || !links || !toggle || !window.TagCanvas || !canvas.getContext("2d")) return;
+  const engine = document.currentScript?.dataset.engine;
+  if (!engine || !canvas || !links || !toggle || !canvas.getContext("2d")) return;
 
   const cloud = canvas.parentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -13,8 +14,10 @@
   let showSphere = !reduced.matches;
   let visible = false;
   let size = 0;
+  let loading = false;
 
   function updateAnimation() {
+    if (!window.TagCanvas) return;
     if (showSphere && visible && !document.hidden) {
       TagCanvas.Resume(canvas.id);
     } else {
@@ -23,7 +26,7 @@
   }
 
   function drawSphere() {
-    if (!showSphere) return;
+    if (!showSphere || !visible || !window.TagCanvas) return;
     const width = cloud.clientWidth;
     if (!width) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -74,18 +77,36 @@
     }
   }
 
+  function loadEngine() {
+    if (!showSphere || !visible || window.TagCanvas || loading) return;
+    loading = true;
+    const script = document.createElement("script");
+    script.src = engine;
+    script.onload = () => {
+      loading = false;
+      render();
+    };
+    script.onerror = () => {
+      loading = false;
+      showSphere = false;
+      render();
+    };
+    document.head.append(script);
+  }
+
   function render() {
-    cloud.hidden = !showSphere;
-    links.hidden = showSphere && size > 0;
-    toggle.textContent = showSphere ? "列表" : "球形";
-    toggle.setAttribute("aria-label", showSphere ? "切换为标签列表" : "切换为旋转标签球");
+    cloud.hidden = !showSphere || !window.TagCanvas;
+    links.hidden = !cloud.hidden && size > 0;
+    toggle.textContent = cloud.hidden ? "球形" : "列表";
+    toggle.setAttribute("aria-label", cloud.hidden ? "切换为旋转标签球" : "切换为标签列表");
+    loadEngine();
     drawSphere();
     updateAnimation();
   }
 
   toggle.hidden = false;
   toggle.addEventListener("click", () => {
-    showSphere = !showSphere;
+    showSphere = cloud.hidden;
     render();
   });
   reduced.addEventListener("change", () => {
@@ -97,13 +118,13 @@
     drawSphere();
   });
   for (const event of ["mouseleave", "touchend", "touchcancel"]) {
-    canvas.addEventListener(event, () => TagCanvas.SetSpeed(canvas.id, idle));
+    canvas.addEventListener(event, () => window.TagCanvas?.SetSpeed(canvas.id, idle));
   }
   new ResizeObserver(drawSphere).observe(cloud);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    updateAnimation();
-  }).observe(cloud);
+    render();
+  }).observe(canvas.closest(".tag-panel"));
   document.addEventListener("visibilitychange", updateAnimation);
   render();
 })();

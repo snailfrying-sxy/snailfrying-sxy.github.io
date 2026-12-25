@@ -260,5 +260,15 @@
     }
     await Promise.all([loadComments(), loadVisits()]);
   }
-  initialize();
+  let starting;
+  function start() {
+    starting = starting || initialize();
+    observer.disconnect();
+    document.querySelector('a[href="#article-comments"]')?.removeEventListener("click", start);
+  }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) start();
+  }, { rootMargin: "240px 0px" });
+  observer.observe(section);
+  document.querySelector('a[href="#article-comments"]')?.addEventListener("click", start);
 })();

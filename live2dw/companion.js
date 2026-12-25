@@ -1,6 +1,17 @@
 (() => {
   const widget = window.L2Dwidget;
   if (!widget) return;
+  // The widget listens for mouse events on its window. Bridge the outer page's
+  // pointer so the model can also follow it outside this small frame.
+  addEventListener("message", (event) => {
+    if (event.source !== parent || event.origin !== location.origin) return;
+    const input = event.data;
+    if (input?.type === "companion-look" && Number.isFinite(input.x) && Number.isFinite(input.y)) {
+      window.dispatchEvent(new MouseEvent("mousemove", { clientX: input.x, clientY: input.y }));
+    } else if (input?.type === "companion-reset") {
+      document.dispatchEvent(new MouseEvent("mouseleave"));
+    }
+  });
 
   // Detect the first painted frame before the outer page swaps out the poster.
   const sample = document.createElement("canvas");
@@ -33,14 +44,14 @@
   }
 
   widget.init({
-    model: { jsonPath: "/live2dw/assets/shizuku.silent.model.json" },
+    model: { jsonPath: "/live2dw/assets/shizuku.silent.model.json?v=2" },
     display: {
       width: innerWidth,
       height: innerHeight,
       position: "left",
       hOffset: 0,
       vOffset: 0,
-      superSample: Math.min(2, devicePixelRatio || 1),
+      superSample: Math.min(1.5, devicePixelRatio || 1),
     },
     mobile: { show: true, scale: 1, motion: false },
     react: { opacity: 1 },
