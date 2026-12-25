@@ -28,7 +28,7 @@ MANIFEST = ROOT / "source" / "posts.json"
 TEMPLATE = ROOT / "themes" / "snail-life" / "layout.html"
 PAGE_SIZE = 5
 IMAGE = "/images/ridge.jpg"
-VERSION = "20261225.1"
+VERSION = "20261225.2"
 PROFILE_NOTE = "您心底所憧憬的事物，一定在某个维度发生。"
 
 def esc(value):
@@ -99,6 +99,8 @@ def head(title, description, path, post=None, noindex=False, canonical=None):
             crumbs.append({"@type":"ListItem","position":2,"name":c["name"],"item":SITE+url(c["url"])})
         crumbs.append({"@type":"ListItem","position":len(crumbs)+1,"name":post["title"],"item":address})
         extras += json_ld({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":crumbs})
+    if post or path == "/" or path.startswith("/page/"):
+        extras += f'<script defer src="/js/tagcanvas.js?v={VERSION}"></script><script defer src="/js/tagcloud.js?v={VERSION}"></script>'
     if post and "$" in post["body"]:
         extras += '<link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>'
     robots = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
@@ -161,11 +163,18 @@ def article_meta(p, body):
 
 def topic_panel(tag_list, current_tags=()):
     active = {tag["url"] for tag in current_tags}
-    tags = "".join(
-        link(tag["name"], tag["url"], "topic is-related" if tag["url"] in active else "topic")
+    items = "".join(
+        f'<a class="topic{" is-related" if tag["url"] in active else ""}" href="{esc(url(tag["url"]))}" '
+        f'data-count="{tag["count"]}" title="{esc(tag["name"])} · {tag["count"]} 篇文章">{esc(tag["name"])}</a>'
         for tag in tag_list
     )
-    return f'<section class="rail-panel tag-panel"><h2><a href="/tags/">标签云</a></h2><div class="rail-tags">{tags}</div></section>'
+    return (
+        '<section class="rail-panel tag-panel">'
+        '<div class="tag-panel-heading"><h2><a href="/tags/">标签云</a></h2>'
+        '<button class="tag-view-toggle" type="button" aria-controls="tag-cloud-canvas tag-cloud-links" hidden>列表</button></div>'
+        '<div class="tag-cloud" hidden><canvas id="tag-cloud-canvas" width="280" height="280" aria-hidden="true"></canvas></div>'
+        f'<div class="rail-tags" id="tag-cloud-links">{items}</div></section>'
+    )
 
 def profile_panel(post_count, category_count, tag_count):
     entries = (("/archives/", post_count, "文章"), ("/categories/", category_count, "分类"), ("/tags/", tag_count, "标签"))

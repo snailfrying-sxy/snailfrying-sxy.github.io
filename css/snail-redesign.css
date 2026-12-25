@@ -366,6 +366,18 @@ body.snail-blog { min-height: 100vh; }
 .rail-tags { display: flex; flex-wrap: wrap; gap: 7px; }
 .rail-tags a { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--muted); text-decoration: none; font-size: 12px; overflow-wrap: anywhere; }
 .rail-tags a:hover, .rail-tags .is-related { border-color: var(--accent-line); background: var(--soft); color: var(--accent); }
+.tag-panel { padding: 16px 12px; }
+.tag-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 5px 8px; }
+.tag-panel-heading h2 { margin: 0; }
+.tag-view-toggle { min-height: 30px; padding: 2px 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; }
+.tag-view-toggle:hover { color: var(--accent); border-color: var(--accent-line); }
+.tag-cloud { width: min(100%, 290px); margin-inline: auto; aspect-ratio: 1; background: radial-gradient(circle closest-side, #dab99a0d 0%, #dab99a12 68%, #c89a7024 92%, transparent 93%); }
+.tag-cloud canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.tag-panel .rail-tags a:nth-child(4n + 1) { color: #95553d; }
+.tag-panel .rail-tags a:nth-child(4n + 2) { color: #596c51; }
+.tag-panel .rail-tags a:nth-child(4n + 3) { color: #805b6a; }
+.tag-panel .rail-tags a:nth-child(4n) { color: #82603c; }
+.tag-panel .rail-tags a.is-related { color: var(--accent); }
 .profile-counts { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: 12px; border-block: 1px solid var(--line); }
 .profile-counts a { display: grid; gap: 2px; text-align: center; color: var(--muted); text-decoration: none; font-size: 12px; }
 .profile-counts a + a { border-inline-start: 1px solid var(--line); }
