@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f0e6">
+<title>Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习 · Snail Life</title>
+<meta name="description" content="回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://snailfrying-sxy.github.io/2026/12/25/emotion-analysis-python/">
+<link rel="icon" href="/images/favicon-32x32-next.png">
+<link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习 · Snail Life">
+<meta property="og:description" content="回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2026/12/25/emotion-analysis-python/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习 · Snail Life">
+<meta name="twitter:description" content="回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225.2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习 · Snail Life","url":"https://snailfrying-sxy.github.io/2026/12/25/emotion-analysis-python/","description":"回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。","headline":"Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习","datePublished":"2026-12-25T04:18:23Z","dateModified":"2026-12-25T04:18:23Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2026/12/25/emotion-analysis-python/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"GitHub项目","item":"https://snailfrying-sxy.github.io/categories/GitHub%E9%A1%B9%E7%9B%AE/"},{"@type":"ListItem","position":3,"name":"Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习","item":"https://snailfrying-sxy.github.io/2026/12/25/emotion-analysis-python/"}]}</script><script defer src="/js/tagcanvas.js?v=20261225.2"></script><script defer src="/js/tagcloud.js?v=20261225.2"></script>
+<script defer src="/js/snail-search.js?v=20261225.2"></script>
+<script defer src="/js/site-extras.js?v=20261225.2"></script>
+<script defer src="/js/discussion.js?v=20261225.2"></script>
+</head>
+<body class="snail-blog" id="page-top">
+<a class="skip-link" href="#main">跳转到正文</a>
+<header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2026-12-25T04:18:23Z">2026-12-25</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/GitHub%E9%A1%B9%E7%9B%AE/">GitHub项目</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 511</span><span class="meta-item">阅读约 2 分钟</span></div><p class="article-description">回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。</p></header><div class="article-body" data-snail-article-body="">
+<p>这个历史项目记录了从文本处理到传统机器学习分类的练习，使用情感词典、停用词、卡方统计与随机森林。仓库说明中的开发环境是 Python 3.6、Anaconda 与 PyCharm。</p>
+<h2 id="section-1">一个完整的文本分类任务</h2>
+<p>先明确需要判断的类别，例如正向与负向评价。随后清理文本，按语言选择分词方式，处理停用词，并将词语或情感词典特征转换成数值向量。情感词典可以帮助解释预测依据，尤其在训练样本有限时值得保留。</p>
+<p>卡方统计常用来判断某个离散词项与类别的关联，构造更紧凑的特征集合。特征选择应仅在训练集上拟合，再应用到验证集和测试集，以避免测试标签的信息影响训练过程。</p>
+<h2 id="section-2">随机森林与评估</h2>
+<p>随机森林通过多个决策树的聚合进行分类，可以用于理解不同特征组合。实际练习时，应先建立可复现的基线，然后分别测量准确率、宏平均 F1 和混淆矩阵。遇到类分布不平衡时，单看整体准确率很容易误判。</p>
+<h2 id="section-3">如何复习这个仓库</h2>
+<p>从 README 提及的 Python 版本及导入依赖入手。先阅读代码和情感词典，选取公开合法的标注文本做一个小实验，再检查预处理、特征选择与训练的边界。比较词典基线、稀疏词袋特征与随机森林的实际效果，记录随机种子和数据划分。</p>
+<p>这是早期学习仓库，依赖版本较旧。复现时建议先隔离原环境，逐项核查当前 scikit-learn API，在新环境中改动算法前确认旧版本的行为。</p>
+<h2 id="section-4">项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/Emotion-analysis" rel="noopener">GitHub：Emotion-analysis</a>。</p>
+</div>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/python/">python</a><a class="topic" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/NLP/">NLP</a><a class="topic" href="/tags/github/">github</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2026/12/25/llm-quantization-paper-evaluation/">A Comprehensive Evaluation on Quantization Techniques for Large Language Models：论文阅读笔记</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2026/12/25/nlp-cv-recommendation-papers/">NLP、CV 与推荐系统论文学习路线：从时间线到代码实践</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2026/12/25/emotion-analysis-python/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2026/12/25/emotion-analysis-python/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#section-1">一个完整的文本分类任务</a><a class="toc-level-0" href="#section-2">随机森林与评估</a><a class="toc-level-0" href="#section-3">如何复习这个仓库</a><a class="toc-level-0" href="#section-4">项目入口</a></nav></div><div id="reader-overview" hidden><p class="reader-description">回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>68</strong><span>文章</span></a><a href="/categories/"><strong>15</strong><span>分类</span></a><a href="/tags/"><strong>31</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><div class="tag-panel-heading"><h2><a href="/tags/">标签云</a></h2><button class="tag-view-toggle" type="button" aria-controls="tag-cloud-canvas tag-cloud-links" hidden>列表</button></div><div class="tag-cloud" hidden><canvas id="tag-cloud-canvas" width="280" height="280" aria-hidden="true"></canvas></div><div class="rail-tags" id="tag-cloud-links"><a class="topic is-related" href="/tags/algorithms/" data-count="29" title="algorithms · 29 篇文章">algorithms</a><a class="topic is-related" href="/tags/python/" data-count="24" title="python · 24 篇文章">python</a><a class="topic" href="/tags/LLM/" data-count="10" title="LLM · 10 篇文章">LLM</a><a class="topic is-related" href="/tags/github/" data-count="8" title="github · 8 篇文章">github</a><a class="topic" href="/tags/inference/" data-count="5" title="inference · 5 篇文章">inference</a><a class="topic" href="/tags/Agent/" data-count="4" title="Agent · 4 篇文章">Agent</a><a class="topic" href="/tags/RAG/" data-count="4" title="RAG · 4 篇文章">RAG</a><a class="topic" href="/tags/thread/" data-count="4" title="thread · 4 篇文章">thread</a><a class="topic" href="/tags/quantization/" data-count="3" title="quantization · 3 篇文章">quantization</a><a class="topic" href="/tags/db2/" data-count="2" title="db2 · 2 篇文章">db2</a><a class="topic" href="/tags/fine-tuning/" data-count="2" title="fine-tuning · 2 篇文章">fine-tuning</a><a class="topic" href="/tags/hive/" data-count="2" title="hive · 2 篇文章">hive</a><a class="topic" href="/tags/local-first/" data-count="2" title="local-first · 2 篇文章">local-first</a><a class="topic is-related" href="/tags/NLP/" data-count="2" title="NLP · 2 篇文章">NLP</a><a class="topic" href="/tags/Optimization/" data-count="2" title="Optimization · 2 篇文章">Optimization</a><a class="topic" href="/tags/papers/" data-count="2" title="papers · 2 篇文章">papers</a><a class="topic" href="/tags/speculative-decoding/" data-count="2" title="speculative-decoding · 2 篇文章">speculative-decoding</a><a class="topic" href="/tags/sql/" data-count="2" title="sql · 2 篇文章">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/" data-count="2" title="随笔 · 2 篇文章">随笔</a><a class="topic" href="/tags/Anaconda/" data-count="1" title="Anaconda · 1 篇文章">Anaconda</a><a class="topic" href="/tags/linux/" data-count="1" title="linux · 1 篇文章">linux</a><a class="topic" href="/tags/markdown/" data-count="1" title="markdown · 1 篇文章">markdown</a><a class="topic" href="/tags/robotics/" data-count="1" title="robotics · 1 篇文章">robotics</a><a class="topic" href="/tags/self-study/" data-count="1" title="self-study · 1 篇文章">self-study</a><a class="topic" href="/tags/site/" data-count="1" title="site · 1 篇文章">site</a><a class="topic" href="/tags/statistics/" data-count="1" title="statistics · 1 篇文章">statistics</a><a class="topic" href="/tags/vim/" data-count="1" title="vim · 1 篇文章">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/" data-count="1" title="win10快捷键 · 1 篇文章">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/" data-count="1" title="古月山风 · 1 篇文章">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/" data-count="1" title="梦想 · 1 篇文章">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/" data-count="1" title="破晓 · 1 篇文章">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
+</body>
+</html>

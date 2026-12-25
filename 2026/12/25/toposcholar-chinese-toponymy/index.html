@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f0e6">
+<title>华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具 · Snail Life</title>
+<meta name="description" content="介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://snailfrying-sxy.github.io/2026/12/25/toposcholar-chinese-toponymy/">
+<link rel="icon" href="/images/favicon-32x32-next.png">
+<link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具 · Snail Life">
+<meta property="og:description" content="介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2026/12/25/toposcholar-chinese-toponymy/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具 · Snail Life">
+<meta name="twitter:description" content="介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225.2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具 · Snail Life","url":"https://snailfrying-sxy.github.io/2026/12/25/toposcholar-chinese-toponymy/","description":"介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。","headline":"华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具","datePublished":"2026-12-25T04:18:26Z","dateModified":"2026-12-25T04:18:26Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2026/12/25/toposcholar-chinese-toponymy/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"GitHub项目","item":"https://snailfrying-sxy.github.io/categories/GitHub%E9%A1%B9%E7%9B%AE/"},{"@type":"ListItem","position":3,"name":"华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具","item":"https://snailfrying-sxy.github.io/2026/12/25/toposcholar-chinese-toponymy/"}]}</script><script defer src="/js/tagcanvas.js?v=20261225.2"></script><script defer src="/js/tagcloud.js?v=20261225.2"></script>
+<script defer src="/js/snail-search.js?v=20261225.2"></script>
+<script defer src="/js/site-extras.js?v=20261225.2"></script>
+<script defer src="/js/discussion.js?v=20261225.2"></script>
+</head>
+<body class="snail-blog" id="page-top">
+<a class="skip-link" href="#main">跳转到正文</a>
+<header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2026-12-25T04:18:26Z">2026-12-25</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/GitHub%E9%A1%B9%E7%9B%AE/">GitHub项目</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 621</span><span class="meta-item">阅读约 2 分钟</span></div><p class="article-description">介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。</p></header><div class="article-body" data-snail-article-body="">
+<p>中国的地名承载历史、迁徙、水系、方位、民族语言和行政沿革。TopoScholar（华夏地名谱）围绕地名解析与知识溯源，将基础行政区划和名称知识组织成 Agent 可以查询的结构。</p>
+<h2 id="section-1">地名解析为什么困难</h2>
+<p>同一个名字可能对应多个县、乡镇、街道或村。人们还会使用简称、旧称和不同后缀。例如“南高村”可能需要匹配“南高村委会”。因此查询应同时考虑地名、上级行政单位、层级、别名和候选记录，并在证据不足时返回多个候选。</p>
+<h2 id="section-2">基础数据与知识表</h2>
+<p>公开 README 给出一份校验快照：五级基础地名 665,276 条、行政层级边 665,245 条、别名索引 2,981,225 条、地名由来知识 11,602 条。这是记录时的数据规模，最新进度以仓库质量报告为准。地名知识包含 origin、meaning、history、old_names 以及来源标题、URL、证据摘要和置信度。</p>
+<p>数据底座主要基于 2023 年统计区划口径，不能直接当作全部最新行政区划。村级、街道级和历史名称的覆盖还在扩展中。代码采用 MIT License，数据仍遵循各自来源许可。</p>
+<h2 id="section-3">快速体验</h2>
+<p>克隆仓库后，安装 README 所列的 Python 环境。从 CLI 运行以下查询即可体验行政地名消歧：</p>
+<pre><code>python topo_scholar_cli.py resolve 武汉市 --province 湖北省 --city 武汉市 --limit 1
+python topo_scholar_cli.py same-name 和平村委会 --limit 20
+python topo_scholar_cli.py search-knowledge 洪洞 --limit 10</code></pre>
+
+<p>首次运行时，如果本地 SQLite 尚未创建，项目会使用仓库中的基础文件建立数据库。查询可按层级和地域条件缩小候选集合。</p>
+<h2 id="section-4">面向 Agent 的场景</h2>
+<p>项目通过 JSON CLI 和 MCP 工具契约提供地名解析、行政下级查询、同名对比及已有知识检索。Agent 可以先定位地名实体，再查询来源证据，最后说明可能的由来与不确定性。对于同名、缺失、来源冲突的记录，应在候选证据基础上进一步询问或核对。</p>
+<p>对于地名研究，它提供数据层和持续采集队列；对于 Agent 项目，它提供可以复用的结构化检索能力。相关能力的实际覆盖范围可在仓库质量评估及工具文档查看。</p>
+<h2 id="section-5">项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/topo_scholar" rel="noopener">GitHub：topo_scholar</a>。</p>
+</div>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/Agent/">Agent</a><a class="topic" href="/tags/RAG/">RAG</a><a class="topic" href="/tags/python/">python</a><a class="topic" href="/tags/github/">github</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2026/12/25/xc-robot-react-agent/">xc_robot：四轮底盘机器人的单步闭环 ReAct Agent</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2026/12/25/context-distiller-memory-gateway/">Context Distiller：多模态上下文压缩与 Agent 记忆网关</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2026/12/25/toposcholar-chinese-toponymy/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2026/12/25/toposcholar-chinese-toponymy/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#section-1">地名解析为什么困难</a><a class="toc-level-0" href="#section-2">基础数据与知识表</a><a class="toc-level-0" href="#section-3">快速体验</a><a class="toc-level-0" href="#section-4">面向 Agent 的场景</a><a class="toc-level-0" href="#section-5">项目入口</a></nav></div><div id="reader-overview" hidden><p class="reader-description">介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>68</strong><span>文章</span></a><a href="/categories/"><strong>15</strong><span>分类</span></a><a href="/tags/"><strong>31</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><div class="tag-panel-heading"><h2><a href="/tags/">标签云</a></h2><button class="tag-view-toggle" type="button" aria-controls="tag-cloud-canvas tag-cloud-links" hidden>列表</button></div><div class="tag-cloud" hidden><canvas id="tag-cloud-canvas" width="280" height="280" aria-hidden="true"></canvas></div><div class="rail-tags" id="tag-cloud-links"><a class="topic" href="/tags/algorithms/" data-count="29" title="algorithms · 29 篇文章">algorithms</a><a class="topic is-related" href="/tags/python/" data-count="24" title="python · 24 篇文章">python</a><a class="topic" href="/tags/LLM/" data-count="10" title="LLM · 10 篇文章">LLM</a><a class="topic is-related" href="/tags/github/" data-count="8" title="github · 8 篇文章">github</a><a class="topic" href="/tags/inference/" data-count="5" title="inference · 5 篇文章">inference</a><a class="topic is-related" href="/tags/Agent/" data-count="4" title="Agent · 4 篇文章">Agent</a><a class="topic is-related" href="/tags/RAG/" data-count="4" title="RAG · 4 篇文章">RAG</a><a class="topic" href="/tags/thread/" data-count="4" title="thread · 4 篇文章">thread</a><a class="topic" href="/tags/quantization/" data-count="3" title="quantization · 3 篇文章">quantization</a><a class="topic" href="/tags/db2/" data-count="2" title="db2 · 2 篇文章">db2</a><a class="topic" href="/tags/fine-tuning/" data-count="2" title="fine-tuning · 2 篇文章">fine-tuning</a><a class="topic" href="/tags/hive/" data-count="2" title="hive · 2 篇文章">hive</a><a class="topic" href="/tags/local-first/" data-count="2" title="local-first · 2 篇文章">local-first</a><a class="topic" href="/tags/NLP/" data-count="2" title="NLP · 2 篇文章">NLP</a><a class="topic" href="/tags/Optimization/" data-count="2" title="Optimization · 2 篇文章">Optimization</a><a class="topic" href="/tags/papers/" data-count="2" title="papers · 2 篇文章">papers</a><a class="topic" href="/tags/speculative-decoding/" data-count="2" title="speculative-decoding · 2 篇文章">speculative-decoding</a><a class="topic" href="/tags/sql/" data-count="2" title="sql · 2 篇文章">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/" data-count="2" title="随笔 · 2 篇文章">随笔</a><a class="topic" href="/tags/Anaconda/" data-count="1" title="Anaconda · 1 篇文章">Anaconda</a><a class="topic" href="/tags/linux/" data-count="1" title="linux · 1 篇文章">linux</a><a class="topic" href="/tags/markdown/" data-count="1" title="markdown · 1 篇文章">markdown</a><a class="topic" href="/tags/robotics/" data-count="1" title="robotics · 1 篇文章">robotics</a><a class="topic" href="/tags/self-study/" data-count="1" title="self-study · 1 篇文章">self-study</a><a class="topic" href="/tags/site/" data-count="1" title="site · 1 篇文章">site</a><a class="topic" href="/tags/statistics/" data-count="1" title="statistics · 1 篇文章">statistics</a><a class="topic" href="/tags/vim/" data-count="1" title="vim · 1 篇文章">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/" data-count="1" title="win10快捷键 · 1 篇文章">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/" data-count="1" title="古月山风 · 1 篇文章">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/" data-count="1" title="梦想 · 1 篇文章">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/" data-count="1" title="破晓 · 1 篇文章">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<div class="article-body" data-snail-article-body="">
+<p>中国的地名承载历史、迁徙、水系、方位、民族语言和行政沿革。TopoScholar（华夏地名谱）围绕地名解析与知识溯源，将基础行政区划和名称知识组织成 Agent 可以查询的结构。</p>
+<h2>地名解析为什么困难</h2>
+<p>同一个名字可能对应多个县、乡镇、街道或村。人们还会使用简称、旧称和不同后缀。例如“南高村”可能需要匹配“南高村委会”。因此查询应同时考虑地名、上级行政单位、层级、别名和候选记录，并在证据不足时返回多个候选。</p>
+<h2>基础数据与知识表</h2>
+<p>公开 README 给出一份校验快照：五级基础地名 665,276 条、行政层级边 665,245 条、别名索引 2,981,225 条、地名由来知识 11,602 条。这是记录时的数据规模，最新进度以仓库质量报告为准。地名知识包含 origin、meaning、history、old_names 以及来源标题、URL、证据摘要和置信度。</p>
+<p>数据底座主要基于 2023 年统计区划口径，不能直接当作全部最新行政区划。村级、街道级和历史名称的覆盖还在扩展中。代码采用 MIT License，数据仍遵循各自来源许可。</p>
+<h2>快速体验</h2>
+<p>克隆仓库后，安装 README 所列的 Python 环境。从 CLI 运行以下查询即可体验行政地名消歧：</p>
+<pre><code>python topo_scholar_cli.py resolve 武汉市 --province 湖北省 --city 武汉市 --limit 1
+python topo_scholar_cli.py same-name 和平村委会 --limit 20
+python topo_scholar_cli.py search-knowledge 洪洞 --limit 10</code></pre>
+
+<p>首次运行时，如果本地 SQLite 尚未创建，项目会使用仓库中的基础文件建立数据库。查询可按层级和地域条件缩小候选集合。</p>
+<h2>面向 Agent 的场景</h2>
+<p>项目通过 JSON CLI 和 MCP 工具契约提供地名解析、行政下级查询、同名对比及已有知识检索。Agent 可以先定位地名实体，再查询来源证据，最后说明可能的由来与不确定性。对于同名、缺失、来源冲突的记录，应在候选证据基础上进一步询问或核对。</p>
+<p>对于地名研究，它提供数据层和持续采集队列；对于 Agent 项目，它提供可以复用的结构化检索能力。相关能力的实际覆盖范围可在仓库质量评估及工具文档查看。</p>
+<h2>项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/topo_scholar" rel="noopener">GitHub：topo_scholar</a>。</p>
+</div>

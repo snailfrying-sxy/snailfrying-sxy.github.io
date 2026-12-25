@@ -1,0 +1,45 @@
+<div class="article-body" data-snail-article-body="">
+<p>Agent 的上下文会随多轮工具调用持续增长。重复工具输出、长篇材料、图像和历史对话共同消耗 token 预算，也可能让关键证据被淹没。Context Distiller 的设计将统一输入预处理、上下文压缩和长期记忆组织成可以独立使用的服务。</p>
+<h2>从无状态压缩到有状态记忆</h2>
+<p>项目包含三部分：Prompt Distiller 对当前输入做无状态处理，Memory Gateway 管理会话压缩和长期记忆，React Web UI 提供工具与会话入口，后端使用 FastAPI。</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>方法</th>
+<th>适用情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>规则清洗与停用词过滤</td>
+<td>轻量去噪，延迟敏感</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>句子级信息量筛选</td>
+<td>长文本筛选</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>LLMLingua-2 的 token 级分类</td>
+<td>有明确压缩目标的文本</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>LLM 摘要重写</td>
+<td>需要语义归纳的材料</td>
+</tr>
+</tbody>
+</table>
+<p>同样的 token 压缩率可能对应不同的信息损失。对于工具参数、错误日志、金额、标识符与引用位置，需要专项验证关键事实保留率。文档可经 MarkItDown、Docling、PyMuPDF 或 OCR 处理；视觉内容可以保留必要像素或按场景生成语义描述。</p>
+<h2>会话与长期记忆</h2>
+<p>SessionCompactor 提供微压缩、超阈值自动压缩和手动归档。长期记忆支持本地 SQLite/FTS5 与向量检索的混合方案，也提供可选 Mem0 后端。通过 user_id 和 agent_id 组合区分不同的记忆空间。</p>
+<p>对记忆系统的评估应覆盖跨会话事实召回、错误或过时记忆的处理、不同用户隔离，以及压缩后任务的成功率。</p>
+<h2>快速使用</h2>
+<p>根据仓库 README 准备 Python 3.9+、Node.js 18+ 和相应 Ollama 模型。在项目虚拟环境安装依赖，后端入口为 python -m context_distiller.api.server.app，前端可在 context_distiller_ui 目录安装 npm 依赖后运行 npm run dev。各压缩 profile 的速度、压缩率及质量取决于材料和运行环境，使用时从基线比较开始。</p>
+<p>如果使用本地模型、OCR 与嵌入服务，可以减少外部依赖；选择外部模型时，应按实际数据处理路径核对请求内容及访问权限。</p>
+<h2>项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/xc_context_compress" rel="noopener">GitHub：xc_context_compress</a>。</p>
+</div>

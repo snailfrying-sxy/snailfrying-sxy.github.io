@@ -1,0 +1,42 @@
+<div class="article-body" data-snail-article-body="">
+<p>xc_robot（仓库代码中的项目名为 xc_rebot）探索如何把语言模型的任务理解和单步决策用于四轮底盘机器人。任务包括到达已知点位、显式底盘动作，以及根据 RGB 和深度观测进行探索。</p>
+<h2>从用户目标到原子动作</h2>
+<p>核心设计遵循 Observe → Reason → Act → Observe。一次任务可以拆成多个子目标，每轮规划只面向当前子目标，并以最新状态和上一条执行结果为依据。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router</td>
+<td>识别导航、显式动作及探索意图，形成有序子任务</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td>在当前状态下输出一个结构化原子动作</td>
+</tr>
+<tr>
+<td>Executor</td>
+<td>调用底盘 API，同步等待真实完成、失败或终止</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td>串联拆解、规划、执行和轨迹记录</td>
+</tr>
+</tbody>
+</table>
+<p>结构化动作把模型输出与执行业务接口连接起来。例如已知目的地可转换为 navigate(point_id)，显式停止通过 stop 动作处理。执行确认返回后，再进入下一轮规划。</p>
+<h2>视觉探索与观测</h2>
+<p>对于目标探索任务，系统根据最新图像与深度信息规划下一步。连续移动和转向需要在每步观察后重新确认安全条件；机器人状态不可信、接口超时或动作越界时，应停止后续执行。仓库保留最小确定性规则处理显式动作与安全边界。</p>
+<h2>如何评测一个闭环</h2>
+<p>阅读 xc_rebot_agent/planner/router.py、react_planner.py、runtime/executor.py 和 workflows/react_agent.py，从路由到执行逐层检查数据契约。</p>
+<p>在不接入实机的环境中先执行仓库的单元测试：</p>
+<pre><code>python -m unittest discover -s tests -v</code></pre>
+
+<p>通过模拟状态确认重复执行、错误路由、停止、超时和失败恢复。真正连接设备时再验证硬件支持和现场保护。本文聚焦公开的设计与接口，不依赖特定现场的设备配置。</p>
+<h2>项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/xc_robot" rel="noopener">GitHub：xc_robot</a>。</p>
+</div>

@@ -1,0 +1,21 @@
+<div class="article-body" data-snail-article-body="">
+<p>浏览网页、看技术论文、阅读英文文档时，真正希望留下的往往是理解后的笔记和自己的问题。Flowers 将翻译、润色、笔记、知识库对话与浏览器阅读流程连接起来，允许用户选择模型并调整任务提示词。</p>
+<p><img alt="Flowers 划词翻译演示" src="/images/posts/flowers-translation.webp" loading="lazy" decoding="async"></p>
+<h2>核心功能</h2>
+<ul>
+<li>划词翻译与润色：选择网页中的文本，直接打开工作流处理，按领域调整术语和表达风格。</li>
+<li>PDF 阅读与图片 OCR：在 PDF 阅读器内选中文字，或使用支持图像输入的模型提取图片文本。</li>
+<li>全页双语翻译及视频字幕翻译：保留网页布局，并针对代码、公式和图表提供技术内容保护。</li>
+<li>笔记管理及 RAG 对话：将值得保存的内容结构化，并在侧栏中检索、继续提问。</li>
+</ul>
+<h2>模型和 Prompt 由用户管理</h2>
+<p>Flowers 支持 OpenAI 兼容接口以及多种模型服务，也支持配置 Ollama、LM Studio、vLLM 等本地或自建接口。可以按翻译、润色、笔记生成和图像理解分别调整提示词。图片 OCR 需要具备视觉能力的模型。</p>
+<p>项目以本地优先为设计思路，笔记与设置在浏览器保存。使用远端模型时，被选择的内容仍会按模型调用工作流发送到相应服务。</p>
+<h2>安装与使用</h2>
+<p>目前可以按公开 README 从源码构建 Chrome 或 Edge 扩展。准备 Node.js 18+，在仓库的 backend 与 frontend 目录分别安装依赖并构建，配置自己的模型连接。构建完成后打开浏览器扩展管理页面，开启开发者模式，加载 frontend/dist 目录。</p>
+<p>接下来在设置中添加模型服务、填写 Base URL 和模型名称，选择合适的翻译模型，然后尝试划取一段英文技术文档并生成双语笔记。修改 Prompt 后可重新处理同一段文字，比较专业术语、准确性与上下文表达。</p>
+<h2>许可</h2>
+<p>当前仓库采用 Personal Use Non-Commercial License，源代码可供个人非商业使用；其他使用方式以 LICENSE 原文为准。</p>
+<h2>项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/flowers" rel="noopener">GitHub：flowers</a>。</p>
+</div>

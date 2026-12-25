@@ -1,0 +1,16 @@
+<div class="article-body" data-snail-article-body="">
+<p>有些书合上之后，问题才刚刚开始。BookMate Local（泊舟）尝试让 AI 书友沿着读者已经读过的内容，与读者持续交流。你可以从一本纸书、一条摘录或一次读后感开始，为它建立一间自己的书房。</p>
+<p><img alt="泊舟的本书房间和对话入口" src="/images/posts/bookmate-room.webp" loading="lazy" decoding="async"></p>
+<h2>一间书房可以保存什么</h2>
+<p>书房保存文件及版本、读到哪里、剧透边界、摘录、问题和阅读感受。没有电子书文件时，也可以先创建书房并添加自己的阅读痕迹。项目提供“广泛书友”和“本书房间”两种交流模式，读者可以在一次对话中选择想要的交流姿态及模型。</p>
+<h2>对话与记忆</h2>
+<p>需求发生变化时，读者可以使用不同的 OpenAI Chat Completions 兼容或 Responses 模型。BookMate 的记忆分为全局、单书与会话三层，经读者确认后再参与后续对话。检索、材料来源和阅读进度负责提供必要语境。</p>
+<p>当前实现以 SQLite 和本地文件存储为基础，支持 TXT、Markdown、PDF、EPUB 以及手动阅读痕迹的导入。扫描版 PDF OCR、移动分享入口、专属阅读 App 导入器、embedding 扩展和 MCP 等仍在后续规划中。</p>
+<h2>在自己电脑上开始</h2>
+<p>安装 Python 3.11+ 和 Node.js 22+ 后，可以按照仓库说明双击 start-local.cmd，也可以用 Docker Compose 构建并启动。默认页面位于本机 http://localhost:8000，随后在偏好与模型页面选择或添加书友模型并测试连接。</p>
+<p>建立一本书的书房，设置阅读进度和剧透边界，带入合法持有的资料或一条摘录，再围绕一个真正关心的问题开启交流。个人资料保存在本地 data 目录，迁移时可以备份该目录；调用远端模型时，相关对话内容将按所选模型的服务协议处理。</p>
+<h2>许可与边界</h2>
+<p>项目当前采用 PolyForm Noncommercial License 1.0.0。个人、教育、研究等非商业用途以该许可为准，商业使用需另行获得授权。</p>
+<h2>项目入口</h2>
+<p>本文依据项目公开 README 与仓库文档整理。完整代码、最新安装步骤、许可及变更记录见 <a href="https://github.com/snailfrying-sxy/bookmate-local" rel="noopener">GitHub：bookmate-local</a>。</p>
+</div>

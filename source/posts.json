@@ -1,5 +1,240 @@
 [
   {
+    "title": "泊舟 BookMate Local：与读者长久相处的本地 AI 书友",
+    "url": "/2026/12/25/bookmate-local-reading-companion/",
+    "source": "2026-12-25-bookmate-local-reading-companion.html",
+    "description": "介绍 BookMate Local 的私人书房、阅读轨迹、多模型对话、书籍导入、可确认记忆与本地数据边界。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "local-first",
+        "url": "/tags/local-first/"
+      },
+      {
+        "name": "RAG",
+        "url": "/tags/RAG/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "泊舟 BookMate Local：与读者长久相处的本地 AI 书友",
+    "date": "2026-12-25T04:18:29Z",
+    "updated": "2026-12-25T04:18:29Z"
+  },
+  {
+    "title": "Flowers：本地优先、自定义 LLM 与 Prompt 的浏览器翻译笔记 AI 助手",
+    "url": "/2026/12/25/flowers-browser-ai-assistant/",
+    "source": "2026-12-25-flowers-browser-ai-assistant.html",
+    "description": "介绍 Flowers 浏览器扩展的划词翻译、PDF、图片 OCR、双语阅读、笔记管理、RAG 对话和可配置本地或远端模型。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "RAG",
+        "url": "/tags/RAG/"
+      },
+      {
+        "name": "local-first",
+        "url": "/tags/local-first/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "Flowers：本地优先、自定义 LLM 与 Prompt 的浏览器翻译笔记 AI 助手",
+    "date": "2026-12-25T04:18:28Z",
+    "updated": "2026-12-25T04:18:28Z"
+  },
+  {
+    "title": "Context Distiller：多模态上下文压缩与 Agent 记忆网关",
+    "url": "/2026/12/25/context-distiller-memory-gateway/",
+    "source": "2026-12-25-context-distiller-memory-gateway.html",
+    "description": "介绍 xc_context_compress 的四档 Prompt 压缩、文档视觉处理、会话压缩、混合检索与多租户长期记忆。",
+    "tags": [
+      {
+        "name": "Agent",
+        "url": "/tags/Agent/"
+      },
+      {
+        "name": "RAG",
+        "url": "/tags/RAG/"
+      },
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "python",
+        "url": "/tags/python/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "Context Distiller：多模态上下文压缩与 Agent 记忆网关",
+    "date": "2026-12-25T04:18:27Z",
+    "updated": "2026-12-25T04:18:27Z"
+  },
+  {
+    "title": "华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具",
+    "url": "/2026/12/25/toposcholar-chinese-toponymy/",
+    "source": "2026-12-25-toposcholar-chinese-toponymy.html",
+    "description": "介绍 TopoScholar 的五级行政地名、别名消歧、地名由来证据、JSON CLI、SQLite 检索和 MCP 工具接口。",
+    "tags": [
+      {
+        "name": "Agent",
+        "url": "/tags/Agent/"
+      },
+      {
+        "name": "RAG",
+        "url": "/tags/RAG/"
+      },
+      {
+        "name": "python",
+        "url": "/tags/python/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "华夏地名谱 TopoScholar：面向 Agent 的中国地名知识库与检索工具",
+    "date": "2026-12-25T04:18:26Z",
+    "updated": "2026-12-25T04:18:26Z"
+  },
+  {
+    "title": "xc_robot：四轮底盘机器人的单步闭环 ReAct Agent",
+    "url": "/2026/12/25/xc-robot-react-agent/",
+    "source": "2026-12-25-xc-robot-react-agent.html",
+    "description": "解析 xc_robot 的任务路由、单步规划、同步执行与视觉探索设计，介绍真实状态确认以及可测试的安全边界。",
+    "tags": [
+      {
+        "name": "Agent",
+        "url": "/tags/Agent/"
+      },
+      {
+        "name": "python",
+        "url": "/tags/python/"
+      },
+      {
+        "name": "robotics",
+        "url": "/tags/robotics/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "xc_robot：四轮底盘机器人的单步闭环 ReAct Agent",
+    "date": "2026-12-25T04:18:25Z",
+    "updated": "2026-12-25T04:18:25Z"
+  },
+  {
+    "title": "NLP、CV 与推荐系统论文学习路线：从时间线到代码实践",
+    "url": "/2026/12/25/nlp-cv-recommendation-papers/",
+    "source": "2026-12-25-nlp-cv-recommendation-papers.html",
+    "description": "介绍 nlp-cv-recommendation-papers 仓库的论文阅读思路，按研究问题、模型结构、代码实现和对照试验建立学习路线。",
+    "tags": [
+      {
+        "name": "papers",
+        "url": "/tags/papers/"
+      },
+      {
+        "name": "NLP",
+        "url": "/tags/NLP/"
+      },
+      {
+        "name": "algorithms",
+        "url": "/tags/algorithms/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "NLP、CV 与推荐系统论文学习路线：从时间线到代码实践",
+    "date": "2026-12-25T04:18:24Z",
+    "updated": "2026-12-25T04:18:24Z"
+  },
+  {
+    "title": "Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习",
+    "url": "/2026/12/25/emotion-analysis-python/",
+    "source": "2026-12-25-emotion-analysis-python.html",
+    "description": "回顾早期 Python 情感分析项目，讨论情感词典、停用词、卡方特征选择、随机森林分类与可复现评测。",
+    "tags": [
+      {
+        "name": "python",
+        "url": "/tags/python/"
+      },
+      {
+        "name": "algorithms",
+        "url": "/tags/algorithms/"
+      },
+      {
+        "name": "NLP",
+        "url": "/tags/NLP/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "Emotion-analysis：基于情感词典、卡方统计与随机森林的 NLP 练习",
+    "date": "2026-12-25T04:18:23Z",
+    "updated": "2026-12-25T04:18:23Z"
+  },
+  {
     "title": "A Comprehensive Evaluation on Quantization Techniques for Large Language Models：论文阅读笔记",
     "url": "/2026/12/25/llm-quantization-paper-evaluation/",
     "source": "2026-12-25-llm-quantization-paper-evaluation.html",
