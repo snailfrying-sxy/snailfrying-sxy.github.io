@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f0e6">
+<title>Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置 · Snail Life</title>
+<meta name="description" content="单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://snailfrying-sxy.github.io/2026/12/25/qwen4-sglang-spark/">
+<link rel="icon" href="/images/favicon-32x32-next.png">
+<link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置 · Snail Life">
+<meta property="og:description" content="单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2026/12/25/qwen4-sglang-spark/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置 · Snail Life">
+<meta name="twitter:description" content="单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225.2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置 · Snail Life","url":"https://snailfrying-sxy.github.io/2026/12/25/qwen4-sglang-spark/","description":"单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。","headline":"Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置","datePublished":"2026-12-25T06:18:00Z","dateModified":"2026-12-25T06:18:00Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2026/12/25/qwen4-sglang-spark/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"GitHub项目","item":"https://snailfrying-sxy.github.io/categories/GitHub%E9%A1%B9%E7%9B%AE/"},{"@type":"ListItem","position":3,"name":"Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置","item":"https://snailfrying-sxy.github.io/2026/12/25/qwen4-sglang-spark/"}]}</script><script defer src="/js/tagcanvas.js?v=20261225.2"></script><script defer src="/js/tagcloud.js?v=20261225.2"></script><link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
+<script defer src="/js/snail-search.js?v=20261225.2"></script>
+<script defer src="/js/site-extras.js?v=20261225.2"></script>
+<script defer src="/js/discussion.js?v=20261225.2"></script>
+</head>
+<body class="snail-blog" id="page-top">
+<a class="skip-link" href="#main">跳转到正文</a>
+<header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2026-12-25T06:18:00Z">2026-12-25</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/GitHub%E9%A1%B9%E7%9B%AE/">GitHub项目</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 575</span><span class="meta-item">阅读约 2 分钟</span></div><p class="article-description">单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。</p></header><div class="article-body" data-snail-article-body="">
+<p>我把单台 NVIDIA DGX Spark 上运行 Qwen4-35B-A3B 的部署流程整理成了 <a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark" rel="noopener">Qwen4 SGLang Spark</a>。这套文本服务采用原生 SGLang + DFlash2。此前的单机对照中，我的优化版本在 64K 和 128K 冷请求上比当时实测的 Sparkles 配置耗时更短，同一套冻结题集的成绩也更高。</p>
+<h2 id="section-1">单台 Spark 的速度与准确率</h2>
+<p>在单请求、零前缀缓存、512 个输出 token 的条件下，65,536 token 输入的端到端中位耗时为 9.990 秒，历史 Sparkles 对照为 12.448 秒，下降 19.7%。128,000 token 输入分别为 18.084 秒和 21.117 秒，下降 14.4%。优化版每档取 3 次中位数，Sparkles 分别有 2 次和 3 次样本，采用当时各档测试中最快的配置。</p>
+<p>同一套冻结 488 题中，优化版得分 316/488，所测 Sparkles 配置为 294/488，按题数计算相差 4.51 个百分点。优化版该轮测试传输错误为 0。另一轮对原始 SGLang 基座的发布验收得到 318/488 对 313/488，接口检查通过 8/8。这些数字对应历史测试的版本与负载。</p>
+<h2 id="section-2">公开配方如何运行</h2>
+<p>仓库提供绑定公开镜像版本的 ARM64 容器、部署配置和验收脚本。容器直接启动原生 SGLang，使用公开的 Qwen4 NVFP4 目标模型和 DFlash2 草稿模型。首次启动用 <code>smoke</code> 检查模型和对话 API。<code>text-256k</code> 提供 256K 总上下文和 3 个并发槽位，实际并发容量取决于负载与统一内存占用。</p>
+<p>在 Codex 中打开项目后，可以用 <code>$qwen4-sglang-spark</code> 技能部署。冷测脚本使用合成文本，检查输入、512 个实际输出 token、零缓存命中和完整的流式响应，并保留三个样本和中位数。本次发布完成了配置和模拟 API 检查。公开配方的 GB10 实机成绩有待测量。</p>
+<h2 id="section-3">致谢和许可</h2>
+<p>感谢 Sparkles 作者与贡献者公开了适用于 GB10 的推理引擎、部署资料和测量方法。仓库 README 提供英文和中文版本。自编内容采用 MIT + NO CLAUDE（MITNC-1.0）源码公开许可证，上游依赖适用各自条款。<a href="https://github.com/devteapot/Sparkles" rel="noopener">Sparkles 项目</a> · <a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark/blob/main/LICENSE" rel="noopener">许可证全文</a></p>
+</div>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/LLM/">LLM</a><a class="topic" href="/tags/DGX/">DGX</a><a class="topic" href="/tags/Codex/">Codex</a><a class="topic" href="/tags/github/">github</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2026/12/25/bookmate-local-reading-companion/">泊舟 BookMate Local：与读者长久相处的本地 AI 书友</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2026/12/25/qwen4-sglang-spark/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2026/12/25/qwen4-sglang-spark/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#section-1">单台 Spark 的速度与准确率</a><a class="toc-level-0" href="#section-2">公开配方如何运行</a><a class="toc-level-0" href="#section-3">致谢和许可</a></nav></div><div id="reader-overview" hidden><p class="reader-description">单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>69</strong><span>文章</span></a><a href="/categories/"><strong>15</strong><span>分类</span></a><a href="/tags/"><strong>33</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><div class="tag-panel-heading"><h2><a href="/tags/">标签云</a></h2><button class="tag-view-toggle" type="button" aria-controls="tag-cloud-canvas tag-cloud-links" hidden>列表</button></div><div class="tag-cloud" hidden><canvas id="tag-cloud-canvas" width="280" height="280" aria-hidden="true"></canvas></div><div class="rail-tags" id="tag-cloud-links"><a class="topic" href="/tags/algorithms/" data-count="29" title="algorithms · 29 篇文章">algorithms</a><a class="topic" href="/tags/python/" data-count="24" title="python · 24 篇文章">python</a><a class="topic is-related" href="/tags/LLM/" data-count="11" title="LLM · 11 篇文章">LLM</a><a class="topic is-related" href="/tags/github/" data-count="9" title="github · 9 篇文章">github</a><a class="topic" href="/tags/inference/" data-count="5" title="inference · 5 篇文章">inference</a><a class="topic" href="/tags/Agent/" data-count="4" title="Agent · 4 篇文章">Agent</a><a class="topic" href="/tags/RAG/" data-count="4" title="RAG · 4 篇文章">RAG</a><a class="topic" href="/tags/thread/" data-count="4" title="thread · 4 篇文章">thread</a><a class="topic" href="/tags/quantization/" data-count="3" title="quantization · 3 篇文章">quantization</a><a class="topic" href="/tags/db2/" data-count="2" title="db2 · 2 篇文章">db2</a><a class="topic" href="/tags/fine-tuning/" data-count="2" title="fine-tuning · 2 篇文章">fine-tuning</a><a class="topic" href="/tags/hive/" data-count="2" title="hive · 2 篇文章">hive</a><a class="topic" href="/tags/local-first/" data-count="2" title="local-first · 2 篇文章">local-first</a><a class="topic" href="/tags/NLP/" data-count="2" title="NLP · 2 篇文章">NLP</a><a class="topic" href="/tags/Optimization/" data-count="2" title="Optimization · 2 篇文章">Optimization</a><a class="topic" href="/tags/papers/" data-count="2" title="papers · 2 篇文章">papers</a><a class="topic" href="/tags/speculative-decoding/" data-count="2" title="speculative-decoding · 2 篇文章">speculative-decoding</a><a class="topic" href="/tags/sql/" data-count="2" title="sql · 2 篇文章">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/" data-count="2" title="随笔 · 2 篇文章">随笔</a><a class="topic" href="/tags/Anaconda/" data-count="1" title="Anaconda · 1 篇文章">Anaconda</a><a class="topic is-related" href="/tags/Codex/" data-count="1" title="Codex · 1 篇文章">Codex</a><a class="topic is-related" href="/tags/DGX/" data-count="1" title="DGX · 1 篇文章">DGX</a><a class="topic" href="/tags/linux/" data-count="1" title="linux · 1 篇文章">linux</a><a class="topic" href="/tags/markdown/" data-count="1" title="markdown · 1 篇文章">markdown</a><a class="topic" href="/tags/robotics/" data-count="1" title="robotics · 1 篇文章">robotics</a><a class="topic" href="/tags/self-study/" data-count="1" title="self-study · 1 篇文章">self-study</a><a class="topic" href="/tags/site/" data-count="1" title="site · 1 篇文章">site</a><a class="topic" href="/tags/statistics/" data-count="1" title="statistics · 1 篇文章">statistics</a><a class="topic" href="/tags/vim/" data-count="1" title="vim · 1 篇文章">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/" data-count="1" title="win10快捷键 · 1 篇文章">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/" data-count="1" title="古月山风 · 1 篇文章">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/" data-count="1" title="梦想 · 1 篇文章">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/" data-count="1" title="破晓 · 1 篇文章">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
+</body>
+</html>

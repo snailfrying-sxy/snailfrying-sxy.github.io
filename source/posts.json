@@ -1,5 +1,38 @@
 [
   {
+    "title": "Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置",
+    "url": "/2026/12/25/qwen4-sglang-spark/",
+    "source": "2026-12-25-qwen4-sglang-spark.html",
+    "description": "单台 DGX Spark 的 Qwen4 SGLang + DFlash2 历史速度与准确率对照，以及 ARM64 容器、Codex 技能和公开验收流程。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "DGX",
+        "url": "/tags/DGX/"
+      },
+      {
+        "name": "Codex",
+        "url": "/tags/Codex/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置",
+    "date": "2026-12-25T06:18:00Z",
+    "updated": "2026-12-25T06:18:00Z"
+  },
+  {
     "title": "泊舟 BookMate Local：与读者长久相处的本地 AI 书友",
     "url": "/2026/12/25/bookmate-local-reading-companion/",
     "source": "2026-12-25-bookmate-local-reading-companion.html",
