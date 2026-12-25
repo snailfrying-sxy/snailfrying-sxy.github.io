@@ -1,5 +1,38 @@
 [
   {
+    "title": "VibeKey C5：给 AI 编程终端做一块实体控制板",
+    "url": "/2026/12/25/vibekey-c5/",
+    "source": "2026-12-25-vibekey-c5.html",
+    "description": "用 ESP32-C5、六键、三旋钮、SPI 屏和双 PDM 麦克风设计 AI 编程桌面控制板，公开 R1 KiCad 工程与样板审阅流程。",
+    "tags": [
+      {
+        "name": "ESP32",
+        "url": "/tags/ESP32/"
+      },
+      {
+        "name": "KiCad",
+        "url": "/tags/KiCad/"
+      },
+      {
+        "name": "Agent",
+        "url": "/tags/Agent/"
+      },
+      {
+        "name": "github",
+        "url": "/tags/github/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "GitHub项目",
+        "url": "/categories/GitHub项目/"
+      }
+    ],
+    "original_title": "VibeKey C5：给 AI 编程终端做一块实体控制板",
+    "date": "2026-12-25T08:53:23Z",
+    "updated": "2026-12-25T08:53:23Z"
+  },
+  {
     "title": "Qwen4 SGLang Spark：单机 DGX Spark 高速推理配置",
     "url": "/2026/12/25/qwen4-sglang-spark/",
     "source": "2026-12-25-qwen4-sglang-spark.html",

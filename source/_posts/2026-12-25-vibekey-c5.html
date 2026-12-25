@@ -1,0 +1,14 @@
+<div class="article-body" data-snail-article-body="">
+<p>在终端里等 AI 编程助手工作时，我最常做的几件事是接受或拒绝操作、翻看输出，以及回到刚才的任务。VibeKey C5 把这些交互放到一块 ESP32-C5 桌面控制板上。R1 用六颗独立按键、三个能按下的旋钮、小屏和状态灯提供实体输入与反馈，并为语音输入预留双 PDM 麦克风接口。</p>
+<figure><img src="/images/posts/vibekey-c5-r1-top.webp" alt="VibeKey C5 R1 正面渲染，显示六个按钮、三个旋钮安装位、LCD 和双 PDM 模块接口" width="1288" height="1288" loading="lazy" decoding="async"><figcaption>R1 的 KiCad 正面渲染。按钮集中在右下，旋钮在底边，屏幕和双麦走模块接口。</figcaption></figure>
+<h2>按键、旋钮和语音输入如何配合</h2>
+<p>六个独立按钮负责明确的动作，旋钮适合滚动或切换。R1 把按键和旋钮按压共九路开关接到 PCA9535CPW，通过 I²C 读取。旋钮的 A/B 相直连 ESP32-C5，使固件可以独立读取方向和步进。SPI 屏提供终端反馈，WS2812B 可以显示状态。两只 PDM 模块共享时钟和数据线，通过相反的声道选择电平区分左右。</p>
+<p>电脑侧的设想是用 vibetty 通过 Wi-Fi 和 MQTT 同步终端内容与操作。仓库提供了读取输入和点亮 RGB 的 MicroPython 初测脚本。整套终端联动仍需要兼容固件和主机桥接。<a href="https://github.com/second-state/vibetty" rel="noopener">vibetty 项目</a></p>
+<h2>R1 把设计约束落实到载板</h2>
+<p>R1 的板框是 88 × 117 mm，使用两层 PCB。ESP32-C5-DevKitC-1 安装在底面，USB 口朝向板边，天线投影周围留有全层禁布区。LCD 与两只麦克风通过排针连接，选型或走线调整时可以单独核对这些模块。PCB 上还留了电源测量接口，方便分阶段上电调试。</p>
+<p>一个值得记录的细节是按键扩展器的中断。旧资料的脚位有过变化，R1 将可选中断接到 GPIO25，并把 R30 设为默认不装。先通过 I²C 轮询验证按键，确认复位和中断行为后再决定是否接上这条线。</p>
+<h2>工程公开到什么程度</h2>
+<p>仓库提供可编辑的 KiCad 10 工程、本地符号和封装库、原理图 PDF、1:1 装配图、BOM、贴片坐标及 Gerber 和钻孔审阅包。发布副本用 KiCad 10.0.6 重新运行 ERC、DRC 和原理图一致性检查，违规、未连接和一致性问题均为 0。检查范围和忽略规则记录在仓库中。</p>
+<p>第一次打样还需要拿手头的开发板、旋钮和模块做实物核对，特别是六条金属化槽、连接器方向、堆叠高度和天线净空。装配后按电源、按键与旋钮、显示、双麦的顺序验证。零 DRC 的意义到工程规则检查为止，装配、无线和录音仍需要板上结果。</p>
+<p><a href="https://github.com/snailfrying-sxy/VibeKey" rel="noopener">GitHub：VibeKey C5 R1</a> · <a href="https://github.com/snailfrying-sxy/VibeKey/blob/main/docs/r1-review.md" rel="noopener">R1 审阅与调试指南</a></p>
+</div>
