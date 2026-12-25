@@ -1,5 +1,212 @@
 [
   {
+    "title": "A Comprehensive Evaluation on Quantization Techniques for Large Language Models：论文阅读笔记",
+    "url": "/2026/12/25/llm-quantization-paper-evaluation/",
+    "source": "2026-12-25-llm-quantization-paper-evaluation.html",
+    "description": "阅读 Liu、Zhao、Hu 对 LLaMA/Qwen 后训练量化的统一评测，从变换、补偿、粒度、MXFP4 与 NVFP4 比较中提炼工程启发。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "quantization",
+        "url": "/tags/quantization/"
+      },
+      {
+        "name": "papers",
+        "url": "/tags/papers/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "大模型推理",
+        "url": "/categories/大模型推理/"
+      }
+    ],
+    "original_title": "A Comprehensive Evaluation on Quantization Techniques for Large Language Models：论文阅读笔记",
+    "date": "2026-12-25T04:07:23Z",
+    "updated": "2026-12-25T04:07:23Z"
+  },
+  {
+    "title": "大模型推理量化：工业实现流程、关键技术与研究前沿",
+    "url": "/2026/12/25/llm-quantization-industrial-workflow/",
+    "source": "2026-12-25-llm-quantization-industrial-workflow.html",
+    "description": "以工业部署流程为主线，梳理 PTQ、W4A4、FP8、NVFP4、尺度搜索、分布变换、误差补偿、混合精度和 KV cache 量化。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "quantization",
+        "url": "/tags/quantization/"
+      },
+      {
+        "name": "inference",
+        "url": "/tags/inference/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "大模型推理",
+        "url": "/categories/大模型推理/"
+      }
+    ],
+    "original_title": "大模型推理量化：工业实现流程、关键技术与研究前沿",
+    "date": "2026-12-25T04:07:22Z",
+    "updated": "2026-12-25T04:07:22Z"
+  },
+  {
+    "title": "Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限",
+    "url": "/2026/12/25/qwen38-nvfp4-radixark-nvidia/",
+    "source": "2026-12-25-qwen38-nvfp4-radixark-nvidia.html",
+    "description": "核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "quantization",
+        "url": "/tags/quantization/"
+      },
+      {
+        "name": "inference",
+        "url": "/tags/inference/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "大模型推理",
+        "url": "/categories/大模型推理/"
+      }
+    ],
+    "original_title": "Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限",
+    "date": "2026-12-25T04:07:21Z",
+    "updated": "2026-12-25T04:07:21Z"
+  },
+  {
+    "title": "大模型推理框架综述：从核心算法到实际选型",
+    "url": "/2026/12/25/llm-inference-framework-survey/",
+    "source": "2026-12-25-llm-inference-framework-survey.html",
+    "description": "从调度、Attention、KV cache、量化和硬件适配比较 vLLM、SGLang、llama.cpp、TensorRT-LLM 等推理框架，并分析实际选型条件。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "inference",
+        "url": "/tags/inference/"
+      },
+      {
+        "name": "Optimization",
+        "url": "/tags/Optimization/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "大模型推理",
+        "url": "/categories/大模型推理/"
+      }
+    ],
+    "original_title": "大模型推理框架综述：从核心算法到实际选型",
+    "date": "2026-12-25T04:07:20Z",
+    "updated": "2026-12-25T04:07:20Z"
+  },
+  {
+    "title": "让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环",
+    "url": "/2026/12/25/agent-continuous-evolution/",
+    "source": "2026-12-25-agent-continuous-evolution.html",
+    "description": "梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。",
+    "tags": [
+      {
+        "name": "Agent",
+        "url": "/tags/Agent/"
+      },
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "fine-tuning",
+        "url": "/tags/fine-tuning/"
+      },
+      {
+        "name": "inference",
+        "url": "/tags/inference/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "Agent",
+        "url": "/categories/Agent/"
+      }
+    ],
+    "original_title": "让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环",
+    "date": "2026-12-25T04:07:19Z",
+    "updated": "2026-12-25T04:07:19Z"
+  },
+  {
+    "title": "草稿模型微调为什么没有想象中简单：从推测解码原理到可复现实践",
+    "url": "/2026/12/25/draft-model-finetuning/",
+    "source": "2026-12-25-draft-model-finetuning.html",
+    "description": "从推测解码原理、目标模型与草稿适配出发，讨论训练监督、接受长度、数据分布及可复现的端到端验证方法。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "speculative-decoding",
+        "url": "/tags/speculative-decoding/"
+      },
+      {
+        "name": "fine-tuning",
+        "url": "/tags/fine-tuning/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "大模型推理",
+        "url": "/categories/大模型推理/"
+      }
+    ],
+    "original_title": "草稿模型微调为什么没有想象中简单：从推测解码原理到可复现实践",
+    "date": "2026-12-25T04:07:18Z",
+    "updated": "2026-12-25T04:07:18Z"
+  },
+  {
+    "title": "DSpine 与 DFlash2：面向代码生成的投机解码实践",
+    "url": "/2026/12/25/dspine-dflash2-code-generation/",
+    "source": "2026-12-25-dspine-dflash2-code-generation.html",
+    "description": "结合公开实现和单卡代码任务试验，分析 DSpine 与 DFlash2 的草稿接受长度、代码生成性能、长上下文以及部署兼容性。",
+    "tags": [
+      {
+        "name": "LLM",
+        "url": "/tags/LLM/"
+      },
+      {
+        "name": "inference",
+        "url": "/tags/inference/"
+      },
+      {
+        "name": "speculative-decoding",
+        "url": "/tags/speculative-decoding/"
+      }
+    ],
+    "categories": [
+      {
+        "name": "大模型推理",
+        "url": "/categories/大模型推理/"
+      }
+    ],
+    "original_title": "DSpine 与 DFlash2：面向代码生成的投机解码实践",
+    "date": "2026-12-25T04:07:17Z",
+    "updated": "2026-12-25T04:07:17Z"
+  },
+  {
     "title": "常用网站与热点榜单整理",
     "url": "/2021/03/08/hot-site-arrange/",
     "source": "2021-03-08-hot-site-arrange.html",

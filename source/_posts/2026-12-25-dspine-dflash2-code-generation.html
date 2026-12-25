@@ -1,0 +1,170 @@
+<div class="article-body" data-snail-article-body="">
+<p><strong>摘要：</strong>DSpine 与 DFlash2 都试图通过草稿预测减少目标模型逐 token 解码的开销。本文结合公开实现信息与一组单卡代码任务实验，分析两种方法在检索、长代码和中文生成中的表现，并讨论部署兼容性。当前数据表明，DSpine 在部分任务上有潜在优势，但收益随任务变化；现有测试不足以证明它全面优于 DFlash2。框架、量化和硬件也会显著影响结果。</p>
+<h2>背景：草稿接受率不等于实际加速</h2>
+<p>自回归模型通常每轮生成一个 token。投机解码先由较轻的草稿路径提出多个候选，再由目标模型验证。如果一轮验证接受多个候选，目标模型执行一次前向就可能推进多个 token。</p>
+<p>最终速度取决于草稿生成、目标模型验证、缓存读写、调度和请求批处理的总成本。接受率高说明草稿较常被目标模型接受，但不直接代表每秒输出更多 token。块越大也不一定越快：更长的候选序列可能增加验证工作，而不同任务的文本分布会改变可接受长度。</p>
+<p>因此，评估投机解码至少应同时观察：</p>
+<ul>
+<li>请求端 decode tokens/s 和端到端耗时。</li>
+<li>草稿接受率与每轮平均接受长度。</li>
+<li>TTFT、输入长度及缓存状态。</li>
+<li>输出正确性、格式遵循和长时间稳定性。</li>
+</ul>
+<h2>方法差异与配置边界</h2>
+<p>DFlash2 使用专用草稿模型进行块式预测和验证。DSpine 使用其专用草稿模型及对应的桥接、注意力和验证实现。二者模型权重与运行参数不可互换；不同框架中名称相似的草稿窗口参数，也不一定具有相同语义。</p>
+<p>本文的 DSpine 小规模性能数据来自一个针对该方法适配的 llama.cpp 分支。该实现使用 <code>n-max</code> 控制候选窗口，实验比较了较短和较长两个设置。SGLang 上的 DSpine 插件是另一条实现路径，不能把 llama.cpp 的结果直接移植到 SGLang。</p>
+<h2>实验范围</h2>
+<p>测试使用 Qwen3.8-27B 目标模型，在一台 NVIDIA GB10/SM121 单卡系统上进行。llama.cpp 的无草稿、DFlash2 和 DSpine 对照共用同一份 Q4_K_M 目标模型及相同采样设置；目标与草稿 KV 使用 Q8_0。另列的 SGLang 结果使用 NVFP4 目标模型和 BF16 KV，因此属于不同部署组合的参考值，不是严格的框架对照。</p>
+<p>工作负载包括三道 RepoQA 派生代码检索题，以及固定输出上限的代码和中文生成请求。每个配置各运行一次。三题评分只代表这三个样例；长生成达到输出上限，只用于速度观察，不代表答案完整性或质量得分。实验没有统计显著性分析，也没有完成 DSpine 的 64K/128K 测试。</p>
+<h2>结果一：短代码检索</h2>
+<p>下表中 Python 的 TTFT 为首个内容 token 延迟；decode 为客户端观测的输出速度。检索三题官方 scorer 结果为 2/3。</p>
+<table>
+<thead>
+<tr>
+<th>推理配置</th>
+<th style="text-align: right;">Python TTFT（秒）</th>
+<th style="text-align: right;">Python decode（token/s）</th>
+<th style="text-align: right;">C++ decode（token/s）</th>
+<th style="text-align: right;">Java decode（token/s）</th>
+<th style="text-align: right;">三题得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>llama.cpp，无草稿</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">7.05</td>
+<td style="text-align: right;">7.05</td>
+<td style="text-align: right;">7.05</td>
+<td style="text-align: right;">2/3</td>
+</tr>
+<tr>
+<td>llama.cpp + DFlash2，短窗口</td>
+<td style="text-align: right;">8.06</td>
+<td style="text-align: right;">28.17</td>
+<td style="text-align: right;">20.01</td>
+<td style="text-align: right;">23.52</td>
+<td style="text-align: right;">2/3</td>
+</tr>
+<tr>
+<td>llama.cpp + DSpine，短窗口</td>
+<td style="text-align: right;">8.10</td>
+<td style="text-align: right;">40.16</td>
+<td style="text-align: right;">37.32</td>
+<td style="text-align: right;">33.68</td>
+<td style="text-align: right;">2/3</td>
+</tr>
+<tr>
+<td>llama.cpp + DSpine，长窗口</td>
+<td style="text-align: right;">8.10</td>
+<td style="text-align: right;"><strong>62.37</strong></td>
+<td style="text-align: right;"><strong>44.43</strong></td>
+<td style="text-align: right;"><strong>44.48</strong></td>
+<td style="text-align: right;">2/3</td>
+</tr>
+<tr>
+<td>SGLang NVFP4 + DFlash2（不同量化参考）</td>
+<td style="text-align: right;"><strong>2.80</strong></td>
+<td style="text-align: right;">31.69</td>
+<td style="text-align: right;">21.92</td>
+<td style="text-align: right;">30.03</td>
+<td style="text-align: right;">2/3</td>
+</tr>
+</tbody>
+</table>
+<p>在这道 Python 检索样例上，长窗口 DSpine 的 decode 约为 DFlash2 的 2.21 倍。这个倍数不能推广为通用加速比：样本极少，且只有一个 Python 检索题。SGLang 参考配置 TTFT 较低，但目标权重、KV 格式和运行实现均不同，不能把差异归因于某一个框架组件。</p>
+<h2>结果二：输出类型会改变方法排名</h2>
+<p>同一 llama.cpp 目标模型上的固定长度生成结果如下。</p>
+<table>
+<thead>
+<tr>
+<th>草稿方法</th>
+<th style="text-align: right;">长代码接受率 / 平均接受长度</th>
+<th style="text-align: right;">长代码 decode（token/s）</th>
+<th style="text-align: right;">中文接受率 / 平均接受长度</th>
+<th style="text-align: right;">中文 decode（token/s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无草稿</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.13</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.13</td>
+</tr>
+<tr>
+<td>DFlash2</td>
+<td style="text-align: right;">53.36% / 4.71</td>
+<td style="text-align: right;">24.00</td>
+<td style="text-align: right;">24.75% / 2.73</td>
+<td style="text-align: right;">13.94</td>
+</tr>
+<tr>
+<td>DSpine，短窗口</td>
+<td style="text-align: right;">52.71% / 4.68</td>
+<td style="text-align: right;">24.51</td>
+<td style="text-align: right;">33.77% / 3.36</td>
+<td style="text-align: right;"><strong>17.64</strong></td>
+</tr>
+<tr>
+<td>DSpine，长窗口</td>
+<td style="text-align: right;">39.45% / 6.84</td>
+<td style="text-align: right;"><strong>28.44</strong></td>
+<td style="text-align: right;">17.14% / 3.56</td>
+<td style="text-align: right;">14.85</td>
+</tr>
+</tbody>
+</table>
+<p>长代码场景下，长窗口 DSpine 比 DFlash2 快约 18.5%，与检索任务的 2.21 倍差距很大。中文场景下，短窗口 DSpine 更快；扩大窗口只略微提高平均接受长度，接受率下降，最终速度也低于短窗口。</p>
+<p>这组结果说明窗口大小应按实际任务调优。长代码生成可以测试较长窗口；自然语言输出不应默认照搬该设置。短窗口 DSpine 与 DFlash2 在长代码测试中的速度接近，选择时还需考虑实现成熟度、质量表现和部署成本。</p>
+<h2>长上下文与服务兼容性</h2>
+<p>已有同一设备上的 64K Python 样例中，SGLang NVFP4 + DFlash2 完成了请求，TTFT 为 81.96 秒、decode 为 23.77 token/s；llama.cpp 无草稿配置 TTFT 为 214.83 秒、decode 为 5.60 token/s。由于权重量化、KV 格式和框架均不同，这些数字只能描述两套部署组合，不能证明 DFlash2 本身造成全部差异。</p>
+<p>llama.cpp 下的 DFlash2 64K 请求没有形成有效结果，DSpine 长上下文测试也未完成。一次服务中断不能证明算法不支持长上下文。当前没有可靠数据回答 DSpine 在 64K 或 128K 上是否更快或更稳定。</p>
+<p>在 SGLang 上，我们完成了 DSpine 插件和配置的兼容性检查，但没有加载完整草稿权重并运行推理。检查时，原生草稿注意力路径要求 FA3，而目标 SM121 环境未通过 FA3 后端支持检查；部分专用采样优化也面向 Hopper。插件对某些 FP4 KV 格式另有约束，这与 NVFP4 目标权重是不同问题。由此只能得出“该组合尚未完成验证”，不能声称 SGLang DSpine 已部署或给出其速度数据。</p>
+<p>要让该组合达到可评测状态，还需实现或确认 SM121 上兼容的草稿注意力路径，并验证状态回滚、拒绝采样、图捕获、输出一致性和内存峰值。单纯绕过后端检查不足以证明正确性。</p>
+<h2>实际应用建议</h2>
+<table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已有 SGLang 服务，优先考虑部署可用性</td>
+<td>继续使用已经端到端验证的 DFlash2 配置；不要将未通过兼容检查的 DSpine 插件用于生产</td>
+</tr>
+<tr>
+<td>单用户代码检索，运行栈已支持 DSpine</td>
+<td>将 DSpine 较长窗口作为候选，使用真实代码库问题重复测试，并同时记录质量与延迟</td>
+</tr>
+<tr>
+<td>长代码生成</td>
+<td>对比 DFlash2 与 DSpine 短、长窗口；现有样例显示长窗口有温和速度收益</td>
+</tr>
+<tr>
+<td>中文和自然语言输出</td>
+<td>先测短窗口 DSpine 与 DFlash2；现有样例中 DSpine 长窗口没有优势</td>
+</tr>
+<tr>
+<td>多用户并发</td>
+<td>单路结果不能代表并发能力。测实际执行槽、整组吞吐和 TTFT/ITL 分位数，区分排队并发与 GPU 同时解码</td>
+</tr>
+<tr>
+<td>长上下文</td>
+<td>在 64K、128K 上重新建立有效测试，记录冷缓存、前缀命中、内存峰值和失败请求；目前数据不足以选出胜者</td>
+</tr>
+</tbody>
+</table>
+<h2>结论</h2>
+<p>在当前单路实验中，DSpine 展现出任务相关的加速潜力：短代码检索样例中长窗口结果突出，长代码生成的收益较小，中文生成则由短窗口设置领先。DFlash2 的优势是已经在现有 SGLang 服务路径上完成端到端测试；DSpine 的 SGLang/SM121 组合仍处于兼容性验证阶段。</p>
+<p>因此，工程决策不应问“哪种草稿绝对更快”，而应问：目标模型与草稿是否匹配、目标后端是否支持、实际任务的接受长度如何、端到端速度和质量是否同时改善。现有数据支持继续评估 DSpine，不支持将其视为 DFlash2 的全面替代品。</p>
+<h2>资料</h2>
+<ul>
+<li><a href="https://github.com/tencent/dspine" rel="noopener">DSpine 项目</a></li>
+<li><a href="https://huggingface.co/tencent/Qwen3.8-27B-DSpine-b16" rel="noopener">DSpine Qwen3.8-27B 草稿模型</a></li>
+<li><a href="https://github.com/sgl-project/sglang/pull/47359" rel="noopener">SGLang DSpine 接入讨论</a></li>
+</ul>
+</div>

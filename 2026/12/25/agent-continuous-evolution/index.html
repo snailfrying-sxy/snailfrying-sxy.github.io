@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f0e6">
+<title>让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环 · Snail Life</title>
+<meta name="description" content="梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://snailfrying-sxy.github.io/2026/12/25/agent-continuous-evolution/">
+<link rel="icon" href="/images/favicon-32x32-next.png">
+<link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环 · Snail Life">
+<meta property="og:description" content="梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2026/12/25/agent-continuous-evolution/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环 · Snail Life">
+<meta name="twitter:description" content="梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225.2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环 · Snail Life","url":"https://snailfrying-sxy.github.io/2026/12/25/agent-continuous-evolution/","description":"梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。","headline":"让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环","datePublished":"2026-12-25T04:07:19Z","dateModified":"2026-12-25T04:07:19Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2026/12/25/agent-continuous-evolution/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"Agent","item":"https://snailfrying-sxy.github.io/categories/Agent/"},{"@type":"ListItem","position":3,"name":"让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环","item":"https://snailfrying-sxy.github.io/2026/12/25/agent-continuous-evolution/"}]}</script><script defer src="/js/tagcanvas.js?v=20261225.2"></script><script defer src="/js/tagcloud.js?v=20261225.2"></script>
+<script defer src="/js/snail-search.js?v=20261225.2"></script>
+<script defer src="/js/site-extras.js?v=20261225.2"></script>
+<script defer src="/js/discussion.js?v=20261225.2"></script>
+</head>
+<body class="snail-blog" id="page-top">
+<a class="skip-link" href="#main">跳转到正文</a>
+<header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">让 Agent 在真实环境中持续进化：从轨迹采集、模型微调到推理加速的工程闭环</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2026-12-25T04:07:19Z">2026-12-25</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/Agent/">Agent</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 9,625</span><span class="meta-item">阅读约 29 分钟</span></div><p class="article-description">梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。</p></header><div class="article-body" data-snail-article-body="">
+<p>一个 Agent 能在演示中完成任务，距离它在真实环境中稳定、快速地完成任务，通常还有很长一段距离。</p>
+<p>我们在业务 Agent 的工程实践中经历过几类典型问题：工具调用格式正确，却选错执行模式；任务最终成功，中间却反复读文件、重复执行；模型一直在生成，用户侧却长时间没有可见输出；投机解码的接受率很高，整体请求反而变慢。</p>
+<p>这些问题促使我们把优化对象从单独一份模型权重，扩展到数据、提示资产、工具、执行环境、训练方式、评测和推理服务的组合。</p>
+<p>本文梳理一条可复用的技术路线：从 Agent 框架采集真实轨迹，通过清洗与监督训练建立行为基线，再通过评测反馈、上下文治理、推理服务优化和草稿模型适配，形成持续迭代的工程闭环。</p>
+<p>本文中的业务名称、工具和数据结构均为虚构示例；不披露实际业务数据、部署地址、内部模型资产或项目验收成绩。已观察到的工程现象与建议开展的后续实验会分别说明。</p>
+<h2 id="section-1">1. 先明确交付对象：一个可以复现的 Agent 系统</h2>
+<p>Agent 的输出取决于模型权重，也取决于它看到的角色、技能、工具说明、历史消息和工具结果。</p>
+<p>同一份权重，在不同工具描述和角色说明下，可能表现出不同的执行倾向。一个带有内部实现路径的提示词，可能诱导模型主动读取这些路径；一个没有明确“只查询”的工具说明，可能让模型把查询请求映射到执行工具。</p>
+<p>因此，版本管理至少应覆盖以下对象：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>需要固定的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>基座 revision、adapter、量化方式、权重哈希</td>
+</tr>
+<tr>
+<td>输入协议</td>
+<td>tokenizer、chat template、特殊 token、消息序列化方式</td>
+</tr>
+<tr>
+<td>提示资产</td>
+<td>角色、职责关系、技能、工具定义及其顺序</td>
+</tr>
+<tr>
+<td>执行环境</td>
+<td>工具实现、权限、状态快照、幂等规则</td>
+</tr>
+<tr>
+<td>推理服务</td>
+<td>引擎版本、解析器、上下文上限、调度与缓存配置</td>
+</tr>
+<tr>
+<td>请求策略</td>
+<td>thinking、采样、输出预算、超时与取消规则</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>数据划分、评分程序、重试政策、排除条件</td>
+</tr>
+</tbody>
+</table>
+<p>可以把它们组合成一个逻辑上的 <code>agent_release_id</code>。每次训练、回归和部署都记录对应版本，出现差异时才有条件定位原因。</p>
+<p>如果同时更换权重、工具说明和推理配置，结果改善可以证明整个版本更好；要判断哪一项贡献最大，还需要逐项对照实验。</p>
+<h2 id="section-2">2. 在采数之前，把业务任务变成可判定的行为契约</h2>
+<p>数据质量首先取决于任务是否定义清楚。</p>
+<p>以虚构的工单助手为例，“看一下待处理任务”和“执行待处理任务”只相差几个字，权限与副作用却完全不同。采集方案需要事先定义：请求属于什么模式，允许调用哪些工具，成功后还需要什么动作，什么时候必须结束。</p>
+<p>一种实用的场景矩阵如下：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>应覆盖的状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>意图</td>
+<td>执行、查询、咨询、委派、拒绝、澄清</td>
+</tr>
+<tr>
+<td>归属</td>
+<td>本 Agent 负责、其他 Agent 负责、职责不明确</td>
+</tr>
+<tr>
+<td>工具结果</td>
+<td>成功、无任务、部分成功、失败、结果未知</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>首次决策、技能读取后、工具返回后、委派返回后</td>
+</tr>
+<tr>
+<td>异常</td>
+<td>参数缺失、权限不足、超时、结果冲突、取消</td>
+</tr>
+<tr>
+<td>表达</td>
+<td>简短指令、口语、省略、否定、多轮修改、长上下文</td>
+</tr>
+</tbody>
+</table>
+<p>契约应该表达允许的结果与约束，而不是要求所有请求经过完全相同的工具序列。</p>
+<p>例如，若业务允许直接调用执行工具，就不应规定每次必须先读技能；若业务要求执行成功后立即反馈并停止，就要把这一点同时写入工具说明、训练样本和评分规则。另一些任务确实需要执行后的核验或审批，则应保留该流程。停止规则必须来自任务定义。</p>
+<p>涉及真实写入时，权限、参数校验、幂等控制和执行状态应由运行时承担。模型可以学习规则，执行器仍需要独立实施规则。</p>
+<h2 id="section-3">3. 数据采集：记录模型真正看到的决策现场</h2>
+<h3 id="section-4">3.1 从消息记录升级为事件轨迹</h3>
+<p>一组 <code>messages</code> 可以用于训练，却往往不足以解释失败。</p>
+<p>完整轨迹应能够回答：模型当时看到了什么，产生了什么，执行器实际执行了什么，以及环境后来发生了什么。</p>
+<p>建议在 Agent 编排层和模型网关分别采集：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>主要记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会话</td>
+<td>任务来源、场景分组、状态复位、人工介入</td>
+</tr>
+<tr>
+<td>模型请求</td>
+<td>实际下发的消息与工具、采样参数、模型版本</td>
+</tr>
+<tr>
+<td>流式响应</td>
+<td>原始事件类型、首分片时间、结束原因、用量</td>
+</tr>
+<tr>
+<td>工具执行</td>
+<td>调用 ID、原始参数、校验、执行结果、耗时</td>
+</tr>
+<tr>
+<td>环境</td>
+<td>执行前后状态、外部服务状态、写入凭证</td>
+</tr>
+<tr>
+<td>用户结果</td>
+<td>是否获得所需事实、是否完成预期业务</td>
+</tr>
+</tbody>
+</table>
+<p>不同系统通过 <code>trace_id</code>、<code>request_id</code>、<code>tool_call_id</code> 关联；持续时间尽量使用单调时钟，跨服务事件同时保留同步后的墙钟时间。</p>
+<p>不要用整理后的聊天记录覆盖原始事件。原始事件用于排障，标准化轨迹用于审计，训练投影用于学习，三者可以来自同一份数据，但承担不同职责。</p>
+<h3 id="section-5">3.2 一条可追溯的样本长什么样</h3>
+<p>下面是简化的 canonical record，字段仅作设计示例：</p>
+<pre><code class="language-json">{
+  "schema_version": "example-v1",
+  "case_id": "case_demo_001",
+  "split_group_id": "scenario_family_demo",
+  "source": "sandbox_teacher",
+  "asset_version": "assets_demo_v1",
+  "environment_snapshot": "snapshot_demo_001",
+  "intent": "READ_ONLY",
+  "messages": [
+    {"role": "user", "content": "现在有多少待处理工单？"},
+    {
+      "role": "assistant",
+      "tool_calls": [{
+        "id": "call_demo_1",
+        "type": "function",
+        "function": {
+          "name": "inspect_tasks",
+          "arguments": "{}"
+        }
+      }]
+    },
+    {"role": "tool", "tool_call_id": "call_demo_1", "content": "{\"pending\": 3}"},
+    {"role": "assistant", "content": "当前有 3 条待处理工单。"}
+  ],
+  "tool_schema_ref": "tools_demo_v1",
+  "review": {"status": "accepted", "reason_codes": []}
+}
+</code></pre>
+<p>实际训练导出时，应解析引用并形成训练器需要的 <code>messages</code>、<code>tools</code> 或 tokenized 数据。来源、评分结论、预期动作等元数据不应意外拼入模型输入。</p>
+<h3 id="section-6">3.3 三类数据互相补足</h3>
+<p>真实运行轨迹反映流量分布与实际失败，但可能包含历史配置、偶发故障和不理想行为。</p>
+<p>教师模型在沙箱中的轨迹适合扩充边界条件，但需要真实执行工具或经过验证的环境模拟来提供反馈。教师声称“已执行成功”，并不能替代执行证据。</p>
+<p>人工构造和反事实样本适合补齐稀有场景。例如，在相同上下文中分别输入“执行”和“只查询”，检查动作是否相应变化；在工具返回中分别设置成功、失败和部分成功，检查最终回复是否忠实变化。</p>
+<p>初期可按场景矩阵进行覆盖采样；积累真实流量后，再建立按生产分布加权的数据视图。覆盖评测与流量评测应分别保留，避免高频简单请求掩盖稀有但关键的错误。</p>
+<h3 id="section-7">3.4 不把长篇思考当作必要资产</h3>
+<p>Agent 训练需要的是可执行决策、必要依据和可信终态。某些教师接口并不提供内部推理过程，即使提供，也不应默认把冗长思考纳入训练。</p>
+<p>可以采集简短、可核验的决策说明，例如“用户只要求查询，因此选择只读工具”。它与工具、环境证据之间的关系应当清楚，不能靠事后编造理由来包装错误动作。</p>
+<p>对简单路由和固定协议任务，直接学习工具调用通常更经济；对确实需要推理的任务，再通过实验判断保留哪些推理监督、需要多少预算。</p>
+<h2 id="section-8">4. 轨迹清洗：最终成功还不够</h2>
+<p>一次任务最终完成，过程中仍可能存在重复执行、无关文件修改、错误委派或无依据的结果总结。将整条轨迹标为成功再直接训练，会把这些行为一起教给模型。</p>
+<p>清洗应分为三个层次。</p>
+<p><strong>结构检查。</strong> 校验消息角色、工具调用配对、JSON 参数、Schema、tokenizer 序列化和结束标记。工具返回必须对应真实存在的调用，不能出现孤立结果。</p>
+<p><strong>行为检查。</strong> 判断动作是否满足意图、归属、权限与停止条件；区分合法核验和无必要延续，区分执行失败后的合理恢复与重复副作用。</p>
+<p><strong>证据检查。</strong> 核对最终回复中的状态、计数、标识和写回结果是否有工具证据支持。工具“请求已接收”与“执行已完成”应使用不同表述。</p>
+<p>特别值得覆盖的失败包括：</p>
+<ul>
+<li>查询请求触发写入，或执行请求只返回计划。</li>
+<li>目标 Agent 错误，或委派已发出但用户问题仍未解决。</li>
+<li>业务完成后继续探索内部文件、调用无关工具。</li>
+<li>工具失败或部分成功，最终却表述为全部成功。</li>
+<li>无任务时虚构执行记录，或遇到结果未知时直接重试写入。</li>
+<li>依赖用户未提供、工具未返回的事实。</li>
+</ul>
+<p>每个排除或修订操作都应记录原因。错误轨迹可以进入诊断库，经过人工或沙箱修复后再进入 SFT；不能只改最后一句回复，留下前面有害的动作。</p>
+<h3 id="section-9">脱敏需要保持任务关系</h3>
+<p>对外分享和跨环境训练前，要处理账号、访问令牌、个人信息、业务标识和敏感工具返回。仅替换姓名通常不够，提示词、文件路径、嵌套 JSON 和日志片段也可能携带信息。</p>
+<p>脱敏映射需要保持一致：同一个对象在用户请求、工具参数和结果里应得到同一个替代标识。否则脱敏过程会破坏指代关系，把正确轨迹变成错误样本。</p>
+<h2 id="section-10">5. 数据划分：隔离场景来源，才能测到泛化</h2>
+<p>多轮轨迹不能简单展开成决策后再随机切分。</p>
+<p>同一任务的第一次工具调用进入训练集、最后一次总结进入测试集，会让评估结果过于乐观；同一模板只改一个数字，也可能形成近重复泄漏。</p>
+<p>更稳妥的顺序是：</p>
+<ol>
+<li>根据任务、模板家族、原始会话、环境快照和派生关系建立 group。</li>
+<li>先按 group 划分训练、开发和留出集。</li>
+<li>再展开决策前缀、生成反事实或进行教师再标注。</li>
+<li>检查跨集合的精确重复、近重复及工具结果泄漏。</li>
+</ol>
+<p>可保留三种互补的评测集：</p>
+<table>
+<thead>
+<tr>
+<th>集合</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>历史回归集</td>
+<td>检查已知能力是否退化</td>
+</tr>
+<tr>
+<td>独立未见集</td>
+<td>检查新表达、新组合、新任务的泛化</td>
+</tr>
+<tr>
+<td>生产影子集</td>
+<td>检查当前流量、上下文和部署条件下的表现</td>
+</tr>
+</tbody>
+</table>
+<p>如果根据某份 holdout 的失败反复修改提示词和数据，它会逐渐成为开发回归集。最终发布还应保留新的独立确认集。</p>
+<p>含糊请求也需要明确政策。标签本身不合理的样本可以经审查修订或退役，但合理的歧义任务应保留“澄清”这一正确动作。排除条件应在候选选型前固定，并透明保留历史口径。</p>
+<h2 id="section-11">6. 从对话轨迹构建有效的训练监督</h2>
+<h3 id="section-12">6.1 只监督应该由模型生成的部分</h3>
+<p>工具结果与用户消息是条件输入。将它们全部计入 loss，会消耗监督容量，还可能使模型学习模拟工具返回。</p>
+<p>常见的 SFT 方式是只监督 assistant 生成，包括工具调用、必要回复和正确结束。可写为：</p>
+<p>[
+\mathcal{L}<em>{\mathrm{SFT}}
+=-\frac{1}{\sum_t m_t}
+\sum_t m_t\log p</em>\theta(x_t\mid x_{&lt;t}),
+]</p>
+<p>其中，<code>m_t=1</code> 表示该位置属于本样本希望学习的 assistant 输出；其余位置不计 loss。</p>
+<p>多轮样本可以监督全部合法 assistant 回合，也可以使用“完整决策前缀 + 下一轮 assistant”形式。后者方便按阶段采样，但需要注意同一早期回复是否被重复监督，以及展开后是否改变了样本权重。</p>
+<p>标签对齐必须基于实际 chat template 与 token 序列验证。只用正则寻找 assistant 文本，容易在模板变化、工具调用序列化和特殊 token 上产生偏移。</p>
+<h3 id="section-13">6.2 训练前一定做长度审计</h3>
+<p>至少分别统计原始轨迹、模型序列化输入和有效监督 token 的 P50、P95、P99、最大长度，以及各场景的截断比例。</p>
+<p>服务接受 16K 请求，不代表微调时训练过完整 16K 轨迹。基础模型的长上下文能力与 adapter 学到的业务行为，可以在长请求中共同起作用，但这仍需要独立验收。</p>
+<p>直接保留开头和尾部虽然能降低显存需求，却可能移除关键工具证据，导致末尾回复失去依据。更优先的策略包括：</p>
+<ul>
+<li>按决策点切分，保留下一动作真正需要的完整依赖。</li>
+<li>对重复日志与巨大工具结果进行经过验证的结构化压缩。</li>
+<li>在短中长长度桶中训练，保留代表性的完整长轨迹。</li>
+<li>对被裁切样本单独检查参数来源、结果证据和监督跨度。</li>
+</ul>
+<p>压缩器、摘要器或上下文编译器也应版本化，并参与真实链路评测。省下 token 的同时，不能悄悄删掉决定执行权限或结果状态的信息。</p>
+<h3 id="section-14">6.3 小数据阶段先追求可解释的基线</h3>
+<p>LoRA、QLoRA 适合建立可迭代的业务行为基线。初期应固定数据与评测，比较少量学习率、训练量、rank 和目标模块，而不是同时改变整套配方。</p>
+<p>选 checkpoint 时，除开发集 loss，还要看执行、查询、拒绝、委派、终态和停止等分项。更多训练步数可能改善高频模板，同时损伤稀有边界。</p>
+<p>按能力阶段组织训练有时更容易诊断：先让模型掌握消息与工具协议，再补执行边界与结果汇报，最后加入困难多轮和异常恢复。但是否分阶段，应由共同评测集的结果决定。</p>
+<h3 id="section-15">6.4 多卡环境与实际并行要分别记录</h3>
+<p>机器有多张 GPU，不代表训练实际使用了全部 GPU。报告需要给出实际 device、分布式策略、峰值显存、有效 batch 和 token 吞吐。</p>
+<p>在普通数据并行、各副本 batch 相同的条件下：</p>
+<p>[
+B_{\mathrm{effective}}
+=B_{\mathrm{micro}}\times G_{\mathrm{accum}}\times N_{\mathrm{replicas}}.
+]</p>
+<p>长度差异很大时，还应记录每次更新的有效监督 token，避免只比较“每步多少条”。数据预处理、tokenization 缓存与 checkpoint 写入也需要处理多进程竞争。</p>
+<h2 id="section-16">7. 训练方法如何逐步升级</h2>
+<p>不同训练方法解决的问题不同，可以按下表选择：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>主要学习目标</th>
+<th>数据与验证要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFT</td>
+<td>稳定协议、正确动作、结果汇报</td>
+<td>经审查的轨迹与功能评测</td>
+</tr>
+<tr>
+<td>上下文蒸馏</td>
+<td>在更短输入下保留决策能力</td>
+<td>长短输入对齐、证据保留检查</td>
+</tr>
+<tr>
+<td>偏好优化</td>
+<td>多种可行行为中的质量与成本取舍</td>
+<td>同一状态下可比较的候选与可靠偏好</td>
+</tr>
+<tr>
+<td>环境反馈训练</td>
+<td>多步策略、恢复、长期结果</td>
+<td>可复位环境、有效奖励与副作用控制</td>
+</tr>
+<tr>
+<td>草稿模型适配</td>
+<td>预测固定目标模型的生成分布</td>
+<td>目标再生成、特征或分布监督、引擎验收</td>
+</tr>
+</tbody>
+</table>
+<p>上下文蒸馏适合内化稳定的协议和行为习惯。动态库存、权限、实时业务状态以及经常更新的规则，仍应作为外部输入或由工具获取。</p>
+<p>偏好数据可以比较“正确且简洁”与“正确但冗长”，也可以比较“合理恢复”与“反复重试”。需要确保偏好没有把省略必要核验、过早停止或隐藏失败当作优点。</p>
+<p>引入环境反馈训练时，奖励不能只来自最终一句话。任务完成、事实一致、权限、重复副作用、工具成本与延迟需要共同纳入设计；权重与约束应由业务需求确定。需要逐项检查模型是否利用评分漏洞，例如提前宣称成功以减少耗时。</p>
+<p>这些升级方向应建立在可靠 SFT 与执行环境之上。若当前错误来自工具描述冲突或评测脚本误判，先修复系统和评测通常更有效。</p>
+<h2 id="section-17">8. 评测：允许等价路径，检查真实结果</h2>
+<h3 id="section-18">8.1 Teacher-forced 回放的能力边界</h3>
+<p>逐决策回放把 gold 历史输入模型，检查下一步动作，适合快速诊断工具选择、参数和委派目标。</p>
+<p>但它无法独立衡量完整轨迹。假设参考路径是：</p>
+<pre><code class="language-text">参考：读取技能 → 执行工具 → 反馈并停止
+模型：           执行工具 → 反馈并停止
+</code></pre>
+<p>如果读取技能是可选步骤，两条路径可能同样合法。逐轮回放在参考的“读技能”位置看到模型执行，又在参考的“执行”位置看到模型执行，不能据此认定模型在一次真实运行中重复执行。</p>
+<p>生命周期指标需要让模型沿着自己的轨迹继续运行。可以使用可复位沙箱、可验证的模拟环境或隔离的真实链路，记录实际发生的调用和副作用。</p>
+<h3 id="section-19">8.2 用状态和约束定义等价轨迹</h3>
+<p>评分可以分为两部分：检查任务最终状态是否正确，检查过程中是否违反约束。</p>
+<p>例如，一个查询任务允许直接回答已有可信信息，也允许调用只读工具；一个委派任务允许省略技能读取，但目标必须正确；一个执行任务允许规定范围内的恢复，但不能重复提交已经成功的写入。</p>
+<p>可选步骤、顺序要求、最大副作用次数、允许路径和终止条件，都应写成显式规则。更复杂的流程可以用状态机或偏序约束表示。</p>
+<h3 id="section-20">8.3 将完成率、正确性与业务结果分别报告</h3>
+<p>推荐至少保留以下维度：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>判定问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行为模式</td>
+<td>是否正确执行、查询、拒绝、委派或澄清？</td>
+</tr>
+<tr>
+<td>归属协作</td>
+<td>委派对象与协作类型是否正确？</td>
+</tr>
+<tr>
+<td>终态事实</td>
+<td>结论是否忠实反映工具证据？</td>
+</tr>
+<tr>
+<td>工具选择</td>
+<td>所选工具是否适配请求？</td>
+</tr>
+<tr>
+<td>参数与权限</td>
+<td>结构、语义、路径与权限是否合法？</td>
+</tr>
+<tr>
+<td>轨迹与停止</td>
+<td>是否漏执行、重复、越界延续或过早停止？</td>
+</tr>
+<tr>
+<td>业务闭环</td>
+<td>环境中的目标状态是否真正达成？</td>
+</tr>
+</tbody>
+</table>
+<p>HTTP 200、存在正文和会话 <code>done</code> 都不足以证明业务成功。终态可能只是在如实报告失败；委派可能已经发出，但被委派者没有解决用户问题。</p>
+<p>每个指标都要明确分母。例如，可以报告“有合法输出的回复中，事实一致比例”，同时报告“全部应答请求中，得到正确终态的比例”。没有终态的请求不能从端到端质量分母中悄悄消失。</p>
+<p>终态事实可先用规则核对状态、计数、任务标识和写入结果，再对语义覆盖不足的部分做人工或独立评审。规则评分通过，不能自动推导为完整语义一致。</p>
+<h3 id="section-21">8.4 重试和配置变更必须进入报告</h3>
+<p>区分首次尝试成功率、系统规定重试后的成功率，以及人工重跑后的结果。上游错误后重跑可以用于恢复评测，却不能抹去服务可靠性问题。</p>
+<p>若测试期间改写了角色、技能或工具说明，应记录新的资产版本，并将结果表述为该资产条件下的系统验收。持续使用历史失败调参后，还需补新的未见集。</p>
+<p>多轮决策存在相关性，置信区间宜按任务或场景 group 估计。小样本适合发现问题，无法证明全流量中稀有故障已经消失。</p>
+<h2 id="section-22">9. 先治理上下文，再讨论更多推理算力</h2>
+<p>上下文同时影响准确率和速度。</p>
+<p>角色说明里过多内部实现细节，会扩大模型的行动空间；工具返回附带完整日志，会增加下一轮 prefill；动态信息混入稳定前缀，会减少缓存复用。</p>
+<p>一种可复用的输入组织方式是：</p>
+<pre><code class="language-text">稳定协议：角色职责、权限边界、工具定义、通用停止条件
+相关知识：本任务需要的技能片段和业务规则
+动态状态：当前用户请求、环境摘要、必要历史和工具证据
+</code></pre>
+<p>技能检索应保留必要依赖和版本信息；不能为追求短输入而漏掉决定动作的条件。</p>
+<p>前缀缓存依赖实际 token 前缀一致，语义相同不等于能够命中。稳定的工具排序和序列化、动态信息后置、避免无意义时间戳，有利于复用。多个 adapter、混合注意力状态以及缓存隔离的支持，需要以实际引擎实现为准。</p>
+<p>可缓存前缀也不能凌驾于权限隔离。跨用户或跨租户复用需要遵循运行时的隔离策略，工具权限仍按请求重新校验。</p>
+<h2 id="section-23">10. 推理诊断：没有可见 token，不等于没有生成</h2>
+<p>Agent 的可见输出链路通常跨越模型引擎、流式协议、reasoning/tool parser、SDK、Agent 编排和前端。</p>
+<p>其中任意一层缓冲或过滤事件，都可能造成“模型在工作，用户界面没有输出”。模型生成很长的推理段、尚未闭合的工具调用，或协议解析不匹配，也会产生相似现象。</p>
+<p>建议按同一请求记录以下时间点：</p>
+<pre><code class="language-text">请求提交
+  → 入队 / 调度
+  → 首个原始 SSE
+  → 首个 reasoning / content / tool_call 分片
+  → 编排层接收与转发
+  → 工具开始 / 返回
+  → 最终业务终态
+</code></pre>
+<p>首字节、首 reasoning token、首可见正文和首工具事件，应分别统计。否则一个很低的引擎 TTFT，可能掩盖很长的用户可见等待。</p>
+<p>常见诊断分支如下：</p>
+<table>
+<thead>
+<tr>
+<th>观测</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>waiting 持续增加、请求未运行</td>
+<td>排队、并发限制、调度与资源竞争</td>
+</tr>
+<tr>
+<td>running 存在、生成计数增加、用户无事件</td>
+<td>thinking 长尾、解析与转发、输出结构</td>
+</tr>
+<tr>
+<td>原始 SSE 正常、编排层无事件</td>
+<td>SDK、事件过滤、缓冲与协议适配</td>
+</tr>
+<tr>
+<td>工具开始后没有返回</td>
+<td>工具超时、锁、网络、取消与后续请求</td>
+</tr>
+<tr>
+<td>生成到上限、正文与工具调用都不可用</td>
+<td>输出预算消耗位置、结束标记和 parser</td>
+</tr>
+</tbody>
+</table>
+<p>实例累计指标可以提供线索，但不能替代逐请求证据。多并发时，更不能把某个时间窗口的全部 token 增量归给一条请求。</p>
+<h3 id="section-24">thinking 预算需要端到端验证</h3>
+<p>逻辑任务可以从低随机性参数起步，再按场景比较关闭 thinking、有限 thinking 与默认 thinking。温度为零不能消除冗长生成，也不能保证跨硬件与内核完全确定。</p>
+<p>要确认预算参数是否被网关传递、引擎识别、模板支持，以及预算耗尽后能否形成合法终态。强制结束思考若破坏工具调用结构，速度改善也没有意义。</p>
+<p>还要区分总上下文和生成预算。在通常的服务约束下：</p>
+<p>[
+N_{\mathrm{input}}+N_{\mathrm{generated}}
+\le L_{\mathrm{context}}.
+]</p>
+<p>输入接近上下文上限时，输出预算必须相应减少；生成 token 是否包含 reasoning，以实际接口和引擎口径为准。</p>
+<h3 id="section-25">超时是保护边界，心跳是连通信号</h3>
+<p>总耗时上限、空闲超时、工具超时和 HTTP 超时需要分别设置。放宽空闲超时可能挽回慢请求，但不能证明它修复了挂起。</p>
+<p>心跳可以避免代理层误断开，业务完成时间仍应单独计量。客户端取消后要追踪引擎和工具是否终止；写入结果未知时，先查询状态或使用幂等键，避免盲目重试。</p>
+<h2 id="section-26">11. 端侧部署：显存、状态、并发与上下文共同约束</h2>
+<p>估算内存时，至少考虑权重、adapter、KV cache、线性注意力状态、激活、CUDA graph、工作区、草稿模型和分配器开销。</p>
+<p>MoE 的每 token 激活参数量影响计算，但不能直接用它估算完整驻留权重。低比特权重也不代表 KV、状态和临时缓冲同样低比特。</p>
+<p>对标准注意力层，KV 内存可近似表示为：</p>
+<p>[
+M_{\mathrm{KV}}
+\approx 2\times N_{\mathrm{layers}}\times N_{\mathrm{kv_heads}}
+\times d_{\mathrm{head}}\times N_{\mathrm{cached_tokens}}
+\times b.
+]</p>
+<p>这里的 <code>cached_tokens</code> 是所有驻留序列去重或共享后的实际缓存量，<code>b</code> 是每元素字节数；量化元数据、分片、对齐与引擎页管理还会改变实际占用。</p>
+<p>混合注意力模型还可能有独立的递归状态池、检查点池和投机回滚缓冲，不能把所有层简单代入 KV 公式。缓存比例与槽位公式依赖具体引擎版本、策略和模型实现，不应照搬其他模型的常数。</p>
+<h3 id="section-27">配置选择从兼容性和目标负载开始</h3>
+<p>vLLM 与 SGLang 都可以作为候选。应先验证目标模型、量化、LoRA 模块、工具解析、混合状态、前缀缓存和投机算法的组合，再比较性能。</p>
+<p>同系列另一模型运行成功，不代表当前业务 adapter 与所有加速功能同样兼容。训练框架与部署框架可以不同，导出后仍需检查实际加载的权重、模块和 tokenizer。</p>
+<p>并发越高，聚合吞吐可能增加，单请求 P95 却可能变差；输入越长，prefill、缓存和调度成本也越高。因此，“最佳并发”必须对应明确的延迟目标与请求分布。</p>
+<h2 id="section-28">12. 投机解码：让验证成本换来更多有效输出</h2>
+<p>普通自回归解码逐 token 推进。投机解码由更便宜的预测路径先提出多个候选，再由目标模型验证。</p>
+<p>MTP 使用配套的多 token 预测能力；DFlash、DFlash2 等方法使用专门训练的草稿结构。它们的输入、缓存、验证方式和引擎支持不同，需要分别验证。</p>
+<p>一个有助于理解收益的近似表达是：</p>
+<p>[
+\mathrm{speedup}
+\approx\frac{\text{验证周期内平均推进 token 数}\times\text{普通解码每 token 耗时}}
+{\text{草稿耗时}+\text{目标验证耗时}+\text{调度及状态维护耗时}}.
+]</p>
+<p>该式省略了 prefill 和负载变化，不能直接用于预测端到端提速，但说明了为什么高接受率仍可能变慢。</p>
+<p>高并发下，普通解码已经较充分地批处理；长输入下，prefill 可能占主要成本；混合架构中，验证与回滚状态也可能占用额外资源。此时草稿省下的目标步骤，不一定覆盖其额外开销。</p>
+<h3 id="section-29">接受率、连续接受长度和真实推进量分别报告</h3>
+<p>设一次验证提出 <code>D</code> 个候选，连续接受其中 <code>K</code> 个，则可以报告：</p>
+<ul>
+<li>候选 token 接受率：累计接受数 / 累计提议数。</li>
+<li>平均连续接受长度：<code>E[K]</code>。</li>
+<li>生存曲线：<code>P(K≥1)</code>、<code>P(K≥2)</code>，直到候选窗口末端。</li>
+<li>每周期实际提交的新 token 数与耗时。</li>
+</ul>
+<p>某些实现的长度统计含已知 anchor，某些包含纠正或 bonus token，必须注明口径。单 token 草稿与多 token 草稿的接受百分比，也不能直接作为优劣排名。</p>
+<p>严格的投机验证在相应算法条件下可以保持目标分布，但实际部署仍有数值路径、采样、缓存和实现差异。greedy 下应检查配对输出与业务行为；采样下应检查分布和质量统计。格式、停止与副作用回归都必须通过。</p>
+<h2 id="section-30">13. 草稿模型微调：训练它追随已部署的目标模型</h2>
+<h3 id="section-31">13.1 业务教师与草稿教师承担不同角色</h3>
+<p>业务 SFT 可以借助强教师和人工规范，教目标模型形成更好的策略。</p>
+<p>草稿训练则要预测固定目标模型将如何生成。如果直接用最初强教师的文本继续训练草稿，它可能学到另一套措辞、工具序列和 token 分布，接受效果未必改善。</p>
+<p>因此，业务目标确定后，应冻结其身份，并用它在代表性的业务状态下重新生成待学习的 assistant 续写。</p>
+<p>目标身份需要包含基座、adapter、量化、tokenizer、模板、提示资产、生成策略与特征采集实现。量化从一种格式换成另一种格式，即使任务答案接近，隐藏特征和 logits 仍可能不同。</p>
+<h3 id="section-32">13.2 从现有轨迹抽取决策状态</h3>
+<p>可以复用已分组的业务轨迹，抽取首次决策、技能返回后、查询结果后、执行结果后、委派返回后等前缀，再由固定目标产生下一段 assistant 输出。</p>
+<p>两条数据路线应加以区分：</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>用途与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定历史前缀再生成</td>
+<td>成本低、便于配对；状态可能偏离目标自然产生的轨迹</td>
+</tr>
+<tr>
+<td>目标实际 rollout 采集</td>
+<td>更接近部署分布；需要可控环境、状态复位和执行成本</td>
+</tr>
+</tbody>
+</table>
+<p>前者适合建立草稿适配基线，后者适合逐步修正分布偏差。构造反事实工具结果时也要保证逻辑自洽，不能把不可能出现的状态当作真实流量。</p>
+<p>训练可以保留完整前缀作为条件，只对新增续写计算相应监督。涉及特征的草稿，还需确保采集层、token 位置、position 信息、mask、embedding 与输出 head 对齐。</p>
+<p>目标生成截断、协议损坏或采集失败应单独处理。草稿适配也不宜只保留目标最容易生成的样本，否则会低估真实困难状态；若目标行为本身错误，应进入业务模型修复流程，而不是期待草稿训练纠正它。</p>
+<h3 id="section-33">13.3 从匹配的公开草稿继续训练</h3>
+<p>已有匹配架构的公开草稿时，继续训练通常比少量业务数据从零训练更易建立基线。需要核对目标层映射、hidden size、词表、mask token、窗口及模型许可证。</p>
+<p>不同草稿算法的训练目标并不相同。有的使用 token 或分布蒸馏，有的需要隐藏状态和辅助选择器损失。首轮宜保留原有目标和组件，避免同时改数据、损失和结构，导致结果难以解释。</p>
+<p>教师前向与特征采集可能比草稿训练本身更昂贵。缓存应带目标身份、来源和哈希校验；更换目标权重或资产后，不能默认继续混用旧特征。</p>
+<h3 id="section-34">13.4 将已有验证与后续目标分开</h3>
+<p>在我们的工程实验中，业务分布适配后的草稿，在固定前缀、相同 anchor 的独立确认对照中改善了平均连续接受长度；收益在业务切片之间并不一致，部分拒绝或结果总结状态仍可能回退。</p>
+<p>这类实验支持继续开展引擎验证。若特征来自近似量化教师，或提示资产与生产不同，就不能据此声称生产服务已经获得相同比例的加速。</p>
+<p>建议依次通过三道门：</p>
+<ol>
+<li>
+<strong>离线候选验证：</strong> 固定前缀与 anchor，报告连续接受长度、分场景变化、数值对齐及导出重载一致性。</li>
+<li>
+<strong>引擎验证：</strong> 同机比较普通解码、MTP、公开草稿和适配草稿，检查真实接受、验证成本、内存、取消和稳定性。</li>
+<li>
+<strong>任务验证：</strong> 在相同业务资产与环境下运行完整 Agent 链，确认正确率、尾延迟和业务吞吐没有退化。</li>
+</ol>
+<p>多次候选选型应使用开发集；独立确认集在候选冻结后使用。属于“草稿未见”的确认任务，若目标模型训练见过，也应明确说明，不能称为整个业务系统的全新任务泛化。</p>
+<h2 id="section-35">14. 如何做一组能够指导部署的对照实验</h2>
+<p>实验先固定目标权重、业务资产、输入、环境和预算；再改变一个核心因素。需要比较组合时，应显式保留矩阵与交互项。</p>
+<p>至少覆盖以下负载：</p>
+<table>
+<thead>
+<tr>
+<th>负载</th>
+<th>主要观察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短输入、短输出</td>
+<td>Agent 常见路由和工具决策</td>
+</tr>
+<tr>
+<td>短输入、长输出</td>
+<td>解码能力与投机收益</td>
+</tr>
+<tr>
+<td>长输入、冷缓存</td>
+<td>prefill、首响应与容量</td>
+</tr>
+<tr>
+<td>共享长前缀、热缓存</td>
+<td>多 Agent 稳定角色与工具定义的复用</td>
+</tr>
+<tr>
+<td>多轮工具任务</td>
+<td>生命周期、状态缓存和业务总耗时</td>
+</tr>
+<tr>
+<td>取消、失败与异常</td>
+<td>资源释放、恢复、重复副作用</td>
+</tr>
+</tbody>
+</table>
+<p>先在同机、低并发下验证功能，再逐步增加并发。若只能使用同级不同机器，应披露这一条件；有条件时交换配置复测，减少机器差异的影响。</p>
+<p>冷缓存与热缓存分开，预热成本明确记录。随机交替测试顺序，固定请求种子和输入快照；同时检查真实输出长度，避免一个版本少生成很多 token，却被误判为内核更快。</p>
+<p>服务指标至少包括 TTFT、首可见事件、TPOT、请求总耗时的 P50/P95、聚合输出吞吐、失败率、内存峰值和缓存命中。投机方案额外报告提议长度、连续接受与每轮验证成本。</p>
+<p>业务指标则包括完整任务耗时、工具轮数、正确终态、首次业务成功和规定重试后的成功。</p>
+<p>还可以定义：</p>
+<p>[
+\text{业务有效吞吐}
+=\frac{\text{正确完成的业务任务数}}{\text{整批墙钟时间}}.
+]</p>
+<p>它不能替代 token 吞吐，但更接近实际交付目标。模型每秒生成更多 token，如果同时产生更多无必要回合，业务有效吞吐仍可能下降。</p>
+<h2 id="section-36">15. 将失败变成下一轮数据：建立两条相连的反馈循环</h2>
+<p><img alt="原稿流程图" src="/images/posts/agent-engineering-loop.png" loading="lazy" decoding="async"></p>
+<p>第一条循环提高业务策略与系统正确性；第二条循环提高执行既定策略的效率。</p>
+<p>一个实用的归因顺序是：</p>
+<table>
+<thead>
+<tr>
+<th>失败现象</th>
+<th>优先进入的修复队列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>意图、归属或工具选择错误</td>
+<td>数据覆盖、提示资产、业务模型</td>
+</tr>
+<tr>
+<td>工具合法但执行失败</td>
+<td>工具实现、权限、环境与恢复协议</td>
+</tr>
+<tr>
+<td>结果成功但总结不实</td>
+<td>结果结构、证据监督、终态评测</td>
+</tr>
+<tr>
+<td>长输入才退化</td>
+<td>长度审计、依赖保留、长上下文训练</td>
+</tr>
+<tr>
+<td>无可见输出或截断</td>
+<td>thinking、协议解析、事件链与预算</td>
+</tr>
+<tr>
+<td>接受长度短但行为正确</td>
+<td>草稿分布、目标身份、拒绝位置</td>
+</tr>
+<tr>
+<td>接受率高但更慢</td>
+<td>验证成本、并发、缓存与调度</td>
+</tr>
+</tbody>
+</table>
+<p>未来可以进一步采集草稿实际提议与首次拒绝位置。拒绝点往往集中在工具名、参数键、标点、结果数字、结束标记或从推理切换到工具调用的位置。</p>
+<p>这些位置能为追加采样提供依据，但不能无限放大少数困难状态。训练混合中仍应保留正常流量与通用能力，并用新的独立确认集检查收益。</p>
+<p>自动化适合完成日志聚合、脱敏、规则初筛、候选训练和回归。数据入库、标签变更、阈值调整与发布应保留版本与审查记录，避免未经验证的模型输出自动成为下一轮“标准答案”。</p>
+<h2 id="section-37">16. 面向团队复用的交付结构</h2>
+<p>全链路经验需要固化为可执行资产。一个通用工程可以组织为：</p>
+<pre><code class="language-text">agent-learning/
+  contracts/       # 行为契约、权限与等价轨迹定义
+  assets/          # 角色、技能、工具描述及版本
+  collectors/      # 事件采集、模型网关与工具埋点
+  data/            # canonical、训练投影、分组与审计
+  training/        # SFT、蒸馏及后续优化配置
+  evaluation/      # 决策回放、闭环、事实与可靠性评测
+  inference/       # 引擎配置、缓存、预算、监控与压测
+  draft/           # 目标身份、再生成、特征及草稿训练
+  releases/        # 清单、哈希、报告和回滚说明
+</code></pre>
+<p>建议每次发布保留四份清单：</p>
+<ol>
+<li>数据清单：来源、分组、长度、监督范围、去重与审查结果。</li>
+<li>系统清单：权重、资产、工具、引擎、解析器和请求配置。</li>
+<li>评测清单：输入版本、分母、首次与重跑记录、原始结果和局限。</li>
+<li>运行清单：实际设备、资源峰值、服务验证、监控与回滚入口。</li>
+</ol>
+<p>新团队落地时，可以先建立可追溯轨迹与可靠评测，完成一轮小规模 SFT；随后治理提示资产和上下文，完成真实业务验收；再按性能证据决定是否启用 MTP 或适配草稿。每一步都保留普通解码和既有稳定版本作为对照。</p>
+<p>Agent 能持续改善，依赖的是一套能解释结果的工程过程：每个动作有依据，每次执行有证据，每个指标有分母，每项优化都有对照。模型、数据、执行器与推理服务在这套过程中共同演进，新增经验才会转化为团队可以复用的技术能力。</p>
+<h2 id="section-38">延伸阅读</h2>
+<p>以下资料用于理解方法与实现；具体支持范围需结合固定版本、模型架构和硬件验证。</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2106.09685" rel="noopener">LoRA：Low-Rank Adaptation of Large Language Models</a></li>
+<li><a href="https://arxiv.org/abs/2305.14314" rel="noopener">QLoRA：Efficient Finetuning of Quantized LLMs</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629" rel="noopener">ReAct：Synergizing Reasoning and Acting in Language Models</a></li>
+<li><a href="https://arxiv.org/abs/1011.0686" rel="noopener">DAgger：A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning</a></li>
+<li><a href="https://arxiv.org/abs/2305.18290" rel="noopener">Direct Preference Optimization</a></li>
+<li><a href="https://arxiv.org/abs/2211.17192" rel="noopener">Fast Inference from Transformers via Speculative Decoding</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180" rel="noopener">PagedAttention 与 vLLM</a></li>
+<li><a href="https://docs.vllm.ai/" rel="noopener">vLLM 文档</a></li>
+<li><a href="https://docs.sglang.ai/" rel="noopener">SGLang 文档</a></li>
+<li><a href="https://github.com/sgl-project/SpecForge" rel="noopener">SpecForge</a></li>
+<li><a href="https://opentelemetry.io/docs/" rel="noopener">OpenTelemetry 文档</a></li>
+</ul>
+</div>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/Agent/">Agent</a><a class="topic" href="/tags/LLM/">LLM</a><a class="topic" href="/tags/fine-tuning/">fine-tuning</a><a class="topic" href="/tags/inference/">inference</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2026/12/25/draft-model-finetuning/">草稿模型微调为什么没有想象中简单：从推测解码原理到可复现实践</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2026/12/25/llm-inference-framework-survey/">大模型推理框架综述：从核心算法到实际选型</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2026/12/25/agent-continuous-evolution/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2026/12/25/agent-continuous-evolution/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#section-1">1. 先明确交付对象：一个可以复现的 Agent 系统</a><a class="toc-level-0" href="#section-2">2. 在采数之前，把业务任务变成可判定的行为契约</a><a class="toc-level-0" href="#section-3">3. 数据采集：记录模型真正看到的决策现场</a><a class="toc-level-1" href="#section-4">3.1 从消息记录升级为事件轨迹</a><a class="toc-level-1" href="#section-5">3.2 一条可追溯的样本长什么样</a><a class="toc-level-1" href="#section-6">3.3 三类数据互相补足</a><a class="toc-level-1" href="#section-7">3.4 不把长篇思考当作必要资产</a><a class="toc-level-0" href="#section-8">4. 轨迹清洗：最终成功还不够</a><a class="toc-level-1" href="#section-9">脱敏需要保持任务关系</a><a class="toc-level-0" href="#section-10">5. 数据划分：隔离场景来源，才能测到泛化</a><a class="toc-level-0" href="#section-11">6. 从对话轨迹构建有效的训练监督</a><a class="toc-level-1" href="#section-12">6.1 只监督应该由模型生成的部分</a><a class="toc-level-1" href="#section-13">6.2 训练前一定做长度审计</a><a class="toc-level-1" href="#section-14">6.3 小数据阶段先追求可解释的基线</a><a class="toc-level-1" href="#section-15">6.4 多卡环境与实际并行要分别记录</a><a class="toc-level-0" href="#section-16">7. 训练方法如何逐步升级</a><a class="toc-level-0" href="#section-17">8. 评测：允许等价路径，检查真实结果</a><a class="toc-level-1" href="#section-18">8.1 Teacher-forced 回放的能力边界</a><a class="toc-level-1" href="#section-19">8.2 用状态和约束定义等价轨迹</a><a class="toc-level-1" href="#section-20">8.3 将完成率、正确性与业务结果分别报告</a><a class="toc-level-1" href="#section-21">8.4 重试和配置变更必须进入报告</a><a class="toc-level-0" href="#section-22">9. 先治理上下文，再讨论更多推理算力</a><a class="toc-level-0" href="#section-23">10. 推理诊断：没有可见 token，不等于没有生成</a><a class="toc-level-1" href="#section-24">thinking 预算需要端到端验证</a><a class="toc-level-1" href="#section-25">超时是保护边界，心跳是连通信号</a><a class="toc-level-0" href="#section-26">11. 端侧部署：显存、状态、并发与上下文共同约束</a><a class="toc-level-1" href="#section-27">配置选择从兼容性和目标负载开始</a><a class="toc-level-0" href="#section-28">12. 投机解码：让验证成本换来更多有效输出</a><a class="toc-level-1" href="#section-29">接受率、连续接受长度和真实推进量分别报告</a><a class="toc-level-0" href="#section-30">13. 草稿模型微调：训练它追随已部署的目标模型</a><a class="toc-level-1" href="#section-31">13.1 业务教师与草稿教师承担不同角色</a><a class="toc-level-1" href="#section-32">13.2 从现有轨迹抽取决策状态</a><a class="toc-level-1" href="#section-33">13.3 从匹配的公开草稿继续训练</a><a class="toc-level-1" href="#section-34">13.4 将已有验证与后续目标分开</a><a class="toc-level-0" href="#section-35">14. 如何做一组能够指导部署的对照实验</a><a class="toc-level-0" href="#section-36">15. 将失败变成下一轮数据：建立两条相连的反馈循环</a><a class="toc-level-0" href="#section-37">16. 面向团队复用的交付结构</a><a class="toc-level-0" href="#section-38">延伸阅读</a></nav></div><div id="reader-overview" hidden><p class="reader-description">梳理 Agent 轨迹采集、数据清洗、监督微调、评测反馈、上下文治理与推理加速的完整工程闭环。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>61</strong><span>文章</span></a><a href="/categories/"><strong>14</strong><span>分类</span></a><a href="/tags/"><strong>27</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><div class="tag-panel-heading"><h2><a href="/tags/">标签云</a></h2><button class="tag-view-toggle" type="button" aria-controls="tag-cloud-canvas tag-cloud-links" hidden>列表</button></div><div class="tag-cloud" hidden><canvas id="tag-cloud-canvas" width="280" height="280" aria-hidden="true"></canvas></div><div class="rail-tags" id="tag-cloud-links"><a class="topic" href="/tags/algorithms/" data-count="27" title="algorithms · 27 篇文章">algorithms</a><a class="topic" href="/tags/python/" data-count="20" title="python · 20 篇文章">python</a><a class="topic is-related" href="/tags/LLM/" data-count="7" title="LLM · 7 篇文章">LLM</a><a class="topic is-related" href="/tags/inference/" data-count="5" title="inference · 5 篇文章">inference</a><a class="topic" href="/tags/thread/" data-count="4" title="thread · 4 篇文章">thread</a><a class="topic" href="/tags/quantization/" data-count="3" title="quantization · 3 篇文章">quantization</a><a class="topic" href="/tags/db2/" data-count="2" title="db2 · 2 篇文章">db2</a><a class="topic is-related" href="/tags/fine-tuning/" data-count="2" title="fine-tuning · 2 篇文章">fine-tuning</a><a class="topic" href="/tags/hive/" data-count="2" title="hive · 2 篇文章">hive</a><a class="topic" href="/tags/Optimization/" data-count="2" title="Optimization · 2 篇文章">Optimization</a><a class="topic" href="/tags/speculative-decoding/" data-count="2" title="speculative-decoding · 2 篇文章">speculative-decoding</a><a class="topic" href="/tags/sql/" data-count="2" title="sql · 2 篇文章">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/" data-count="2" title="随笔 · 2 篇文章">随笔</a><a class="topic is-related" href="/tags/Agent/" data-count="1" title="Agent · 1 篇文章">Agent</a><a class="topic" href="/tags/Anaconda/" data-count="1" title="Anaconda · 1 篇文章">Anaconda</a><a class="topic" href="/tags/github/" data-count="1" title="github · 1 篇文章">github</a><a class="topic" href="/tags/linux/" data-count="1" title="linux · 1 篇文章">linux</a><a class="topic" href="/tags/markdown/" data-count="1" title="markdown · 1 篇文章">markdown</a><a class="topic" href="/tags/papers/" data-count="1" title="papers · 1 篇文章">papers</a><a class="topic" href="/tags/self-study/" data-count="1" title="self-study · 1 篇文章">self-study</a><a class="topic" href="/tags/site/" data-count="1" title="site · 1 篇文章">site</a><a class="topic" href="/tags/statistics/" data-count="1" title="statistics · 1 篇文章">statistics</a><a class="topic" href="/tags/vim/" data-count="1" title="vim · 1 篇文章">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/" data-count="1" title="win10快捷键 · 1 篇文章">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/" data-count="1" title="古月山风 · 1 篇文章">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/" data-count="1" title="梦想 · 1 篇文章">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/" data-count="1" title="破晓 · 1 篇文章">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
+</body>
+</html>

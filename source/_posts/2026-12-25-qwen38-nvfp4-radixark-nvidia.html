@@ -1,0 +1,105 @@
+<div class="article-body" data-snail-article-body="">
+<p>本文依据 2026 年 11 月 18 日的量化分析原稿，整理公开模型配置、量化算法和可复核的容量推导。参考模型为 Qwen/Qwen3.8-27B BF16。实际性能仍需要在目标设备上按相同负载测量。</p>
+<h2>1. 结论：先把质量改善变成降位空间</h2>
+<p><strong>只替换 Max 为 Local Hessian，主要收益是精度。</strong> 原稿对两份公开 checkpoint 的张量审计显示，两者共 401 个量化模块，逐模块格式和 NVFP4 block size 相同；张量载荷都是 <strong>21,921,428,072 字节（20.416 GiB）</strong>。同一内核、同样输入、同样输出长度及投机接受率下，改变 scale 不会直接减少矩阵乘法尺寸或权重读取量。</p>
+<p>与约 51.747 GiB 的原生 BF16 权重载荷相比，这套混合量化已减少约 60.5% 的静态张量存储。运行中的激活、KV cache、缓存管理、草稿模型及工作区还需单独计量。</p>
+<h2>2. 两份公开配方的区别</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>RadixArk</th>
+<th>NVIDIA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>精度分配</td>
+<td>193 个 NVFP4 模块、208 个 FP8 模块</td>
+<td>相同的模块精度及分组</td>
+</tr>
+<tr>
+<td>权重块尺度</td>
+<td>ModelOpt Max</td>
+<td>Local Hessian，FP8 scale sweep</td>
+</tr>
+<tr>
+<td>校准数据</td>
+<td>CNN/DailyMail</td>
+<td>Nemotron Post-Training v3</td>
+</tr>
+<tr>
+<td>计算格式</td>
+<td>W4A4 MLP 与 FP8 attention 的混合</td>
+<td>相同格式组合</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>运行时须核对配置</td>
+<td>运行时须核对配置</td>
+</tr>
+</tbody>
+</table>
+<p>NVIDIA 的模型卡和配方文章给出的校准样本口径存在差异。复现需要锁定模型 revision、ModelOpt commit、实际非 padding token 数、序列长度和 batch。两个成品的质量差不能单独归因于 Hessian，因为校准数据与导出版本也可能不同。</p>
+<h2>3. Max 与 Local Hessian</h2>
+<p>NVFP4 以 E2M1 表示 FP4 权重，通过 E4M3 block scale 和外层尺度重建实数。Max 依据块最大幅值选择初始尺度，使块内最大值尽量落在可表示范围内；E4M3 scale 的编码本身还会引入舍入误差。</p>
+<p>Local Hessian 利用线性层输入统计寻找较小的层输出重建误差。对于每个输入块 X，累积 H = XᵀX，并根据量化误差向量 e 评估 eᵀHe。这样可以区分重要激活方向与弱激活方向，在相同低比特格点下选择更适合真实输入分布的尺度。尺度搜索改善的是量化后的函数近似。</p>
+<h2>4. 继续从 FP8 降到 NVFP4 能节省多少</h2>
+<p>每个 FP8 权重约 1 字节，NVFP4 数据每个权重占半字节，每 16 个权重再共享一个 FP8 块尺度。因此忽略少量全局 scale、对齐及重新打包时，每个权重的理论增量节省约 0.4375 字节。</p>
+<table>
+<thead>
+<tr>
+<th>待转换范围</th>
+<th style="text-align: right;">权重元素数</th>
+<th style="text-align: right;">理论载荷节省</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48 层 GDN in_proj_qkv</td>
+<td style="text-align: right;">2,516,582,400</td>
+<td style="text-align: right;">1.025 GiB</td>
+</tr>
+<tr>
+<td>48 层 GDN in_proj_z</td>
+<td style="text-align: right;">1,509,949,440</td>
+<td style="text-align: right;">0.615 GiB</td>
+</tr>
+<tr>
+<td>48 层 GDN out_proj</td>
+<td style="text-align: right;">1,509,949,440</td>
+<td style="text-align: right;">0.615 GiB</td>
+</tr>
+<tr>
+<td>16 层全注意力 q/k/v/o_proj</td>
+<td style="text-align: right;">1,677,721,600</td>
+<td style="text-align: right;">0.684 GiB</td>
+</tr>
+<tr>
+<td>合计 208 个 FP8 投影</td>
+<td style="text-align: right;">7,214,202,880</td>
+<td style="text-align: right;">2.939 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>2.939 GiB 是格式推导上限。能否把这些投影转成 NVFP4，需要逐层敏感度检查、任务质量回归以及实际 kernel 支持。将 BF16 KV 改成 FP8 KV 也有容量收益，但需要考虑缓存读写、反量化、scale 处理及 attention 执行路径。</p>
+<h2>5. 如何验证真实速度</h2>
+<p>首先用同一 BF16 revision 和相同评测题比较两份 checkpoint。其次固定输入输出预算、采样、草稿模型、前缀缓存状态、并发及资源上限。分别报告 TTFT、decode tokens/s、整请求时延和峰值内存，并观察输出质量及投机接受长度。若使用不同硬件或不同内核，应明确比较的是完整部署组合。</p>
+<p>对算子优化可先用 Amdahl 定律估算总收益。例如当前一条路径占总耗时 20%，即使局部吞吐提高 10%，理想整体时延也只减少约 1.82%。需要先确认瓶颈占比，再验证局部改进能否传递到用户可感知的时延。</p>
+<h2>6. 公开复核入口</h2>
+<ul>
+<li>
+<a href="https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4" rel="noopener">RadixArk 模型卡</a> · <a href="https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4/blob/main/hf_quant_config.json" rel="noopener">量化配置</a>
+</li>
+<li>
+<a href="https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4" rel="noopener">NVIDIA 模型卡</a> · <a href="https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/blob/main/hf_quant_config.json" rel="noopener">量化配置</a>
+</li>
+<li>
+<a href="https://nvidia.github.io/Model-Optimizer/announcements/20260909-local-hessian.html" rel="noopener">ModelOpt Local Hessian 技术文档</a> · <a href="https://github.com/NVIDIA/Model-Optimizer" rel="noopener">Model-Optimizer 源码</a>
+</li>
+<li>
+<a href="https://huggingface.co/Qwen/Qwen3.8-27B" rel="noopener">Qwen 原生模型</a> · <a href="https://docs.sglang.io/docs/advanced_features/quantization" rel="noopener">SGLang 量化支持</a>
+</li>
+</ul>
+<p>本文是原分析报告中公开部分的整理版，结论对应原稿核查时的公开模型配置。</p>
+</div>

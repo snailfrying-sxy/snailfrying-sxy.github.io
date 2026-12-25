@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f0e6">
+<title>Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限 · Snail Life</title>
+<meta name="description" content="核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://snailfrying-sxy.github.io/2026/12/25/qwen38-nvfp4-radixark-nvidia/">
+<link rel="icon" href="/images/favicon-32x32-next.png">
+<link rel="alternate" type="application/atom+xml" title="Snail Life" href="/atom.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Snail Life">
+<meta property="og:title" content="Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限 · Snail Life">
+<meta property="og:description" content="核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。">
+<meta property="og:url" content="https://snailfrying-sxy.github.io/2026/12/25/qwen38-nvfp4-radixark-nvidia/">
+<meta property="og:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<meta property="og:image:alt" content="山间湖泊与林间小屋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限 · Snail Life">
+<meta name="twitter:description" content="核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。">
+<meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225.2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限 · Snail Life","url":"https://snailfrying-sxy.github.io/2026/12/25/qwen38-nvfp4-radixark-nvidia/","description":"核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。","headline":"Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限","datePublished":"2026-12-25T04:07:21Z","dateModified":"2026-12-25T04:07:21Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2026/12/25/qwen38-nvfp4-radixark-nvidia/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"大模型推理","item":"https://snailfrying-sxy.github.io/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"},{"@type":"ListItem","position":3,"name":"Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限","item":"https://snailfrying-sxy.github.io/2026/12/25/qwen38-nvfp4-radixark-nvidia/"}]}</script><script defer src="/js/tagcanvas.js?v=20261225.2"></script><script defer src="/js/tagcloud.js?v=20261225.2"></script>
+<script defer src="/js/snail-search.js?v=20261225.2"></script>
+<script defer src="/js/site-extras.js?v=20261225.2"></script>
+<script defer src="/js/discussion.js?v=20261225.2"></script>
+</head>
+<body class="snail-blog" id="page-top">
+<a class="skip-link" href="#main">跳转到正文</a>
+<header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">Qwen3.8-27B NVFP4：RadixArk 与 NVIDIA 配方、精度损失和性能上限</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2026-12-25T04:07:21Z">2026-12-25</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/">大模型推理</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 1,112</span><span class="meta-item">阅读约 4 分钟</span></div><p class="article-description">核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。</p></header><div class="article-body" data-snail-article-body="">
+<p>本文依据 2026 年 11 月 18 日的量化分析原稿，整理公开模型配置、量化算法和可复核的容量推导。参考模型为 Qwen/Qwen3.8-27B BF16。实际性能仍需要在目标设备上按相同负载测量。</p>
+<h2 id="section-1">1. 结论：先把质量改善变成降位空间</h2>
+<p><strong>只替换 Max 为 Local Hessian，主要收益是精度。</strong> 原稿对两份公开 checkpoint 的张量审计显示，两者共 401 个量化模块，逐模块格式和 NVFP4 block size 相同；张量载荷都是 <strong>21,921,428,072 字节（20.416 GiB）</strong>。同一内核、同样输入、同样输出长度及投机接受率下，改变 scale 不会直接减少矩阵乘法尺寸或权重读取量。</p>
+<p>与约 51.747 GiB 的原生 BF16 权重载荷相比，这套混合量化已减少约 60.5% 的静态张量存储。运行中的激活、KV cache、缓存管理、草稿模型及工作区还需单独计量。</p>
+<h2 id="section-2">2. 两份公开配方的区别</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>RadixArk</th>
+<th>NVIDIA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>精度分配</td>
+<td>193 个 NVFP4 模块、208 个 FP8 模块</td>
+<td>相同的模块精度及分组</td>
+</tr>
+<tr>
+<td>权重块尺度</td>
+<td>ModelOpt Max</td>
+<td>Local Hessian，FP8 scale sweep</td>
+</tr>
+<tr>
+<td>校准数据</td>
+<td>CNN/DailyMail</td>
+<td>Nemotron Post-Training v3</td>
+</tr>
+<tr>
+<td>计算格式</td>
+<td>W4A4 MLP 与 FP8 attention 的混合</td>
+<td>相同格式组合</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>运行时须核对配置</td>
+<td>运行时须核对配置</td>
+</tr>
+</tbody>
+</table>
+<p>NVIDIA 的模型卡和配方文章给出的校准样本口径存在差异。复现需要锁定模型 revision、ModelOpt commit、实际非 padding token 数、序列长度和 batch。两个成品的质量差不能单独归因于 Hessian，因为校准数据与导出版本也可能不同。</p>
+<h2 id="section-3">3. Max 与 Local Hessian</h2>
+<p>NVFP4 以 E2M1 表示 FP4 权重，通过 E4M3 block scale 和外层尺度重建实数。Max 依据块最大幅值选择初始尺度，使块内最大值尽量落在可表示范围内；E4M3 scale 的编码本身还会引入舍入误差。</p>
+<p>Local Hessian 利用线性层输入统计寻找较小的层输出重建误差。对于每个输入块 X，累积 H = XᵀX，并根据量化误差向量 e 评估 eᵀHe。这样可以区分重要激活方向与弱激活方向，在相同低比特格点下选择更适合真实输入分布的尺度。尺度搜索改善的是量化后的函数近似。</p>
+<h2 id="section-4">4. 继续从 FP8 降到 NVFP4 能节省多少</h2>
+<p>每个 FP8 权重约 1 字节，NVFP4 数据每个权重占半字节，每 16 个权重再共享一个 FP8 块尺度。因此忽略少量全局 scale、对齐及重新打包时，每个权重的理论增量节省约 0.4375 字节。</p>
+<table>
+<thead>
+<tr>
+<th>待转换范围</th>
+<th style="text-align: right;">权重元素数</th>
+<th style="text-align: right;">理论载荷节省</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48 层 GDN in_proj_qkv</td>
+<td style="text-align: right;">2,516,582,400</td>
+<td style="text-align: right;">1.025 GiB</td>
+</tr>
+<tr>
+<td>48 层 GDN in_proj_z</td>
+<td style="text-align: right;">1,509,949,440</td>
+<td style="text-align: right;">0.615 GiB</td>
+</tr>
+<tr>
+<td>48 层 GDN out_proj</td>
+<td style="text-align: right;">1,509,949,440</td>
+<td style="text-align: right;">0.615 GiB</td>
+</tr>
+<tr>
+<td>16 层全注意力 q/k/v/o_proj</td>
+<td style="text-align: right;">1,677,721,600</td>
+<td style="text-align: right;">0.684 GiB</td>
+</tr>
+<tr>
+<td>合计 208 个 FP8 投影</td>
+<td style="text-align: right;">7,214,202,880</td>
+<td style="text-align: right;">2.939 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>2.939 GiB 是格式推导上限。能否把这些投影转成 NVFP4，需要逐层敏感度检查、任务质量回归以及实际 kernel 支持。将 BF16 KV 改成 FP8 KV 也有容量收益，但需要考虑缓存读写、反量化、scale 处理及 attention 执行路径。</p>
+<h2 id="section-5">5. 如何验证真实速度</h2>
+<p>首先用同一 BF16 revision 和相同评测题比较两份 checkpoint。其次固定输入输出预算、采样、草稿模型、前缀缓存状态、并发及资源上限。分别报告 TTFT、decode tokens/s、整请求时延和峰值内存，并观察输出质量及投机接受长度。若使用不同硬件或不同内核，应明确比较的是完整部署组合。</p>
+<p>对算子优化可先用 Amdahl 定律估算总收益。例如当前一条路径占总耗时 20%，即使局部吞吐提高 10%，理想整体时延也只减少约 1.82%。需要先确认瓶颈占比，再验证局部改进能否传递到用户可感知的时延。</p>
+<h2 id="section-6">6. 公开复核入口</h2>
+<ul>
+<li>
+<a href="https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4" rel="noopener">RadixArk 模型卡</a> · <a href="https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4/blob/main/hf_quant_config.json" rel="noopener">量化配置</a>
+</li>
+<li>
+<a href="https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4" rel="noopener">NVIDIA 模型卡</a> · <a href="https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/blob/main/hf_quant_config.json" rel="noopener">量化配置</a>
+</li>
+<li>
+<a href="https://nvidia.github.io/Model-Optimizer/announcements/20260909-local-hessian.html" rel="noopener">ModelOpt Local Hessian 技术文档</a> · <a href="https://github.com/NVIDIA/Model-Optimizer" rel="noopener">Model-Optimizer 源码</a>
+</li>
+<li>
+<a href="https://huggingface.co/Qwen/Qwen3.8-27B" rel="noopener">Qwen 原生模型</a> · <a href="https://docs.sglang.io/docs/advanced_features/quantization" rel="noopener">SGLang 量化支持</a>
+</li>
+</ul>
+<p>本文是原分析报告中公开部分的整理版，结论对应原稿核查时的公开模型配置。</p>
+</div>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/LLM/">LLM</a><a class="topic" href="/tags/quantization/">quantization</a><a class="topic" href="/tags/inference/">inference</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2026/12/25/llm-inference-framework-survey/">大模型推理框架综述：从核心算法到实际选型</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2026/12/25/llm-quantization-industrial-workflow/">大模型推理量化：工业实现流程、关键技术与研究前沿</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2026/12/25/qwen38-nvfp4-radixark-nvidia/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2026/12/25/qwen38-nvfp4-radixark-nvidia/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#section-1">1. 结论：先把质量改善变成降位空间</a><a class="toc-level-0" href="#section-2">2. 两份公开配方的区别</a><a class="toc-level-0" href="#section-3">3. Max 与 Local Hessian</a><a class="toc-level-0" href="#section-4">4. 继续从 FP8 降到 NVFP4 能节省多少</a><a class="toc-level-0" href="#section-5">5. 如何验证真实速度</a><a class="toc-level-0" href="#section-6">6. 公开复核入口</a></nav></div><div id="reader-overview" hidden><p class="reader-description">核对 RadixArk 与 NVIDIA 的 NVFP4 精度分配、Max 与 Local Hessian 块尺度，推导进一步降位的容量上限及端到端验证方法。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>61</strong><span>文章</span></a><a href="/categories/"><strong>14</strong><span>分类</span></a><a href="/tags/"><strong>27</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><div class="tag-panel-heading"><h2><a href="/tags/">标签云</a></h2><button class="tag-view-toggle" type="button" aria-controls="tag-cloud-canvas tag-cloud-links" hidden>列表</button></div><div class="tag-cloud" hidden><canvas id="tag-cloud-canvas" width="280" height="280" aria-hidden="true"></canvas></div><div class="rail-tags" id="tag-cloud-links"><a class="topic" href="/tags/algorithms/" data-count="27" title="algorithms · 27 篇文章">algorithms</a><a class="topic" href="/tags/python/" data-count="20" title="python · 20 篇文章">python</a><a class="topic is-related" href="/tags/LLM/" data-count="7" title="LLM · 7 篇文章">LLM</a><a class="topic is-related" href="/tags/inference/" data-count="5" title="inference · 5 篇文章">inference</a><a class="topic" href="/tags/thread/" data-count="4" title="thread · 4 篇文章">thread</a><a class="topic is-related" href="/tags/quantization/" data-count="3" title="quantization · 3 篇文章">quantization</a><a class="topic" href="/tags/db2/" data-count="2" title="db2 · 2 篇文章">db2</a><a class="topic" href="/tags/fine-tuning/" data-count="2" title="fine-tuning · 2 篇文章">fine-tuning</a><a class="topic" href="/tags/hive/" data-count="2" title="hive · 2 篇文章">hive</a><a class="topic" href="/tags/Optimization/" data-count="2" title="Optimization · 2 篇文章">Optimization</a><a class="topic" href="/tags/speculative-decoding/" data-count="2" title="speculative-decoding · 2 篇文章">speculative-decoding</a><a class="topic" href="/tags/sql/" data-count="2" title="sql · 2 篇文章">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/" data-count="2" title="随笔 · 2 篇文章">随笔</a><a class="topic" href="/tags/Agent/" data-count="1" title="Agent · 1 篇文章">Agent</a><a class="topic" href="/tags/Anaconda/" data-count="1" title="Anaconda · 1 篇文章">Anaconda</a><a class="topic" href="/tags/github/" data-count="1" title="github · 1 篇文章">github</a><a class="topic" href="/tags/linux/" data-count="1" title="linux · 1 篇文章">linux</a><a class="topic" href="/tags/markdown/" data-count="1" title="markdown · 1 篇文章">markdown</a><a class="topic" href="/tags/papers/" data-count="1" title="papers · 1 篇文章">papers</a><a class="topic" href="/tags/self-study/" data-count="1" title="self-study · 1 篇文章">self-study</a><a class="topic" href="/tags/site/" data-count="1" title="site · 1 篇文章">site</a><a class="topic" href="/tags/statistics/" data-count="1" title="statistics · 1 篇文章">statistics</a><a class="topic" href="/tags/vim/" data-count="1" title="vim · 1 篇文章">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/" data-count="1" title="win10快捷键 · 1 篇文章">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/" data-count="1" title="古月山风 · 1 篇文章">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/" data-count="1" title="梦想 · 1 篇文章">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/" data-count="1" title="破晓 · 1 篇文章">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
+</body>
+</html>

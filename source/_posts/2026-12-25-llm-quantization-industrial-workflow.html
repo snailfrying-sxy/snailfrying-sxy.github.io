@@ -1,0 +1,342 @@
+<div class="article-body" data-snail-article-body="">
+<p><strong>文献与实现资料截止日期：2026 年 11 月 18 日。</strong></p>
+<h2>摘要</h2>
+<p>大模型量化将模型参数、计算操作数和推理状态映射到低精度表示，以降低存储和执行成本。算法研究通常关注量化误差，工业交付则需要同时满足任务质量、硬件执行、服务容量与时延约束。本文以可复现的工业实现流程为主线，讨论需求与基线、执行路径资格验证、校准与误差诊断、表示与量化器设计、分布变换、误差补偿、混合精度、状态量化、导出验证及在线回归。文中将经典方法、近期公开实现和研究性方向分别定位，并用统一评测解释算法之间的交互。现有证据支持按格式、模型架构和负载选择配方；尚不支持跨硬件、模型与精度设置的统一最优算法。特别是微块 FP4，使尺度编码成为关键优化变量，但其精度与性能收益仍取决于激活处理、内核实现及服务工作负载。</p>
+<p><strong>关键词：</strong>后训练量化；W4A4；FP8；NVFP4；混合精度；KV Cache；推理系统；模型部署。</p>
+<h2>1. 综述范围、方法与证据标准</h2>
+<p>本文围绕大型语言模型和相关混合架构的推理量化，重点讨论训练后量化（PTQ），并说明量化感知训练、蒸馏与恢复优化的边界。训练过程中的低精度通信、优化器量化和从头低精度预训练不作完整展开。本文是一篇有来源支持的叙述性综述，不主张完成覆盖全部数据库的系统检索，也不提供自建统一排行榜。</p>
+<p>文章的流程框架是对 ModelOpt、LLM Compressor、AutoRound 和主流服务引擎公开实践的归纳，不是某一家厂商的强制标准。Liu、Zhao、Hu 的统一评测[1]提供变换与误差补偿的比较证据，但不承担整个工业流程的定义。为避免把不同层次的证据混用，本文采用以下区分：</p>
+<table>
+<thead>
+<tr>
+<th>证据类型</th>
+<th>可以支持的结论</th>
+<th>不能单独支持的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数值推导与格式规范</td>
+<td>等价变换条件、表示范围、理论字节数</td>
+<td>模型质量无损、实际服务提速</td>
+</tr>
+<tr>
+<td>论文受控实验</td>
+<td>指定模型、数据、格式下的方法比较</td>
+<td>未测试架构、长度和硬件的普遍排名</td>
+</tr>
+<tr>
+<td>官方源码、配方和导出示例</td>
+<td>某版本存在对应实现或公开复现路径</td>
+<td>所有发布版本、后端及模型均可用</td>
+</tr>
+<tr>
+<td>公开模型和厂商性能报告</td>
+<td>指定发布配置下的精度与性能结果</td>
+<td>独立复现、长期生产稳定性及普遍收益</td>
+</tr>
+<tr>
+<td>目标环境的端到端复测</td>
+<td>本环境、本任务与测量边界内的部署价值</td>
+<td>其他负载或后续版本的自动有效性</td>
+</tr>
+</tbody>
+</table>
+<p>“前沿”表示近期提出或公开实现的能力，“成熟”必须限定为某个模型、格式、导出方式、设备和引擎版本的组合。本文不依据项目热度推断企业采用率。引用 <code>main/latest</code> 的资料可能更新；正式复现实验需记录 commit、软件版本、模型 revision、数据摘要与时间。</p>
+<h2>2. 工业流程的逻辑：先限定可执行空间，再优化</h2>
+<p>工业量化不是“选一种算法后保存权重”。它是带反馈的模型编译与验证过程：在真实部署可执行的候选中，用有限离线成本寻找满足质量和服务约束的方案。</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>主要工作</th>
+<th>阶段交付与进入下一阶段的条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需求与参考</td>
+<td>定义业务任务、损失预算、上下文、并发、内存口径和 SLO</td>
+<td>冻结的高精度质量参考、现有服务性能参考与验收合同</td>
+</tr>
+<tr>
+<td>执行资格验证</td>
+<td>检查设备、格式、模块、融合、导出与真实内核</td>
+<td>少量真实算子或小模型完成导出、加载和计算；候选具有可执行路径</td>
+</tr>
+<tr>
+<td>校准与诊断</td>
+<td>建立代表性数据、误差统计、模块消融</td>
+<td>可重放的校准/验证/测试划分，初始误差来源</td>
+</tr>
+<tr>
+<td>基础量化</td>
+<td>用简单且可部署的量化器建立对照</td>
+<td>基础质量、字节成本和真实延迟</td>
+</tr>
+<tr>
+<td>配方与精度优化</td>
+<td>按误差来源选择尺度、变换、补偿或恢复；搜索精度图</td>
+<td>满足融合限制的候选及消融证据</td>
+</tr>
+<tr>
+<td>导出一致性</td>
+<td>比对模拟量化、真实编码与引擎计算</td>
+<td>能定位容差来源的数值对照与完整元数据</td>
+</tr>
+<tr>
+<td>服务验收</td>
+<td>测任务质量、冷/热性能、容量、稳定性与并发</td>
+<td>多指标达标、可复现、可回退的产物</td>
+</tr>
+<tr>
+<td>发布与维护</td>
+<td>版本锁定、回放、分布漂移与后端升级回归</td>
+<td>持续有效的质量和服务记录</td>
+</tr>
+</tbody>
+</table>
+<p>配方优化、导出及服务验收形成迭代环；首次验证导出能力应在昂贵校准之前进行。KV、循环状态和草稿模型可以建立独立实验分支，但必须回到整服务联合验收。</p>
+<h3>2.1 定义目标及参考</h3>
+<p>将优化目标写为：在任务损失不超过阈值、实际峰值内存受限且所有算子可执行的条件下，优化时延、吞吐或成本。阈值由产品风险决定，不能从某篇论文的平均分直接继承。冷首字、长输出和并发吞吐常给出不同的最优点，应该交付多个可接受配置及各自边界。</p>
+<p>高精度模型用于衡量质量损失，现有量化服务用于衡量替换价值。冻结 tokenizer、对话模板、工具定义、推理模式、采样、输入与输出预算。明确 GB/GiB、设备显存/进程内存/统一内存、权重静态载荷/运行峰值的区别。KV 预分配、图捕获及临时 workspace 不能漏计。</p>
+<h3>2.2 可执行性是先验约束</h3>
+<p>工具生成的量化格式、序列化格式和硬件执行格式是三个概念。模型标记为 W4A4，实际后端可能保留 16-bit 激活；权重占用减少，也可能伴随反量化或布局转换。vLLM 当前文档明确说明激活精度回退，并提供部分严格检查机制[15]。因此部署资格应覆盖芯片代际、真实矩阵形状、分组轴、累加精度、并行策略、融合模块和后端版本。</p>
+<p>优先对目标形状进行小规模真实量化微基准。必须包括量化、转换、GEMM 及必要的数据搬运，避免只测理论最有利的一次矩阵乘法。工具的格式支持表是入口，不是完整兼容保证。</p>
+<h2>3. 数值表示：位宽、粒度与尺度共同定义量化器</h2>
+<h3>3.1 整数量化与浮点量化</h3>
+<p>均匀仿射量化可写为 q=clip(round(x/s)+z)，重建 x̂=s(q−z)。s 控制步长，z 表示实数零在整数编码中的位置。对称量化通常固定零点；非对称量化允许非零零点。静态与动态描述参数计算时机，与对称性是不同维度。非对称激活可以提高偏斜分布的格点利用率，但其部署收益受零点修正和内核支持影响。</p>
+<p>低位浮点采用非均匀格点。E2M1 的非负数值是 0、0.5、1、1.5、2、3、4、6；16 个编码中正负零数值相同。FP4 不保证普遍优于 INT4：较小幅值附近更密的格点是否有利取决于实际分布；变换与小分组会改变这一条件。</p>
+<table>
+<thead>
+<tr>
+<th>表示路线</th>
+<th>主要设计</th>
+<th>实际成本与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INT4 W4A16</td>
+<td>低位整数权重，16-bit 激活</td>
+<td>主要减少权重载荷；反量化和 GEMM 实现决定速度</td>
+</tr>
+<tr>
+<td>INT8/FP8 W8A8</td>
+<td>权重和激活均为低精度</td>
+<td>通常有较充分工程支持；具体格式、激活范围和设备决定质量与性能</td>
+</tr>
+<tr>
+<td>INT4 W4A4</td>
+<td>均匀低位格点，同时量化权重和激活</td>
+<td>激活离群值、动态统计、零点修正更关键</td>
+</tr>
+<tr>
+<td>MXFP4</td>
+<td>32 元素共享 E8M0 二次幂尺度</td>
+<td>约 4.25 bit/值；尺度步进和组大小影响误差</td>
+</tr>
+<tr>
+<td>NVFP4</td>
+<td>16 元素共享 E4M3 尺度，另有张量级尺度</td>
+<td>约 4.5 bit/值加外尺度；尺度表示更细，元数据也更多</td>
+</tr>
+</tbody>
+</table>
+<p>MXFP4 与 NVFP4 使用相同的元素 E2M1 格点，但微块与尺度约定不同[10,22]。NVFP4 推理中常见 x̂=q×s_block×s_tensor。累加、归一化和残差通常使用更高精度；W4A4 不能解释成“整网所有张量都是 4 bit”。训练中的随机舍入或二维尺度配方也不能自动推广到静态推理 checkpoint。</p>
+<h3>3.2 粒度与压缩比</h3>
+<p>若每 G 个值共享一个 b 位尺度，附加开销约 b/G bit/值，另加零点、对齐、打包与布局信息。per-channel 必须注明轴：对 Linear 的输入通道和输出通道选择，会产生不同量化器。per-token 激活和 per-channel 权重也不能只凭名称视为同一统计方式。</p>
+<p>小分组通常降低范围不匹配，但增加元数据与在线归约成本。不同方法比较至少应控制元素位宽、组大小、尺度格式和对称性；否则无法把改善归因于某个算法。向量码本、残差编码等也是低位表示路线，但其查表、索引、解码和专用内核成本必须进入部署预算。</p>
+<h2>4. 校准、敏感度与误差归因</h2>
+<h3>4.1 校准数据是优化目标的组成部分</h3>
+<p>校准集应覆盖领域、语言、模板、输入模态、长度及关键 token 位置。记录实际有效 token 数而非只记录“样本条数”。校准、候选选择与最终测试应分开；同一文档的相邻切片分到两侧会导致过于乐观的泛化估计。</p>
+<p>长上下文后段的输入分布依赖完整历史。抽取末段独立运行不能替代在真实前缀状态下采样。MoE 需记录每个专家实际接收的 token 和稀有专家覆盖；多模态模型需覆盖视觉编码器、连接层与语言侧接口；混合循环架构需保持状态初始化和连续历史的真实性。校准数量从小规模稳定实验逐步增加，观察边际收益；不存在适用于所有模型的固定条数。</p>
+<h3>4.2 区分三类损失</h3>
+<p>统一记 X 为 [token,输入维]，W 为 [输入维,输出维]，Y=XW。框架存储的 Linear 权重可能是 W 的转置。令 X̂=X+ΔX、Ŵ=W+ΔW，则输出误差是 XΔW+ΔXW+ΔXΔW。分别运行只量化权重、只量化激活和同时量化两者，可以识别首要误差来源。</p>
+<p>权重误差最小化 ‖W−Ŵ‖²；线性重建最小化 ‖X(W−Ŵ)‖²；任务优化关注最终输出分布或业务损失。三者不能等同。令 H=XᵀX/N，则单输出通道的重建损失恰好等于 δᵀHδ。这是局部线性重建的二阶矩，不是整网训练损失的全参数 Hessian。</p>
+<p>记录饱和率、零值比例、RMS、分位数与异常通道，配合输出相对误差、余弦、范数、logit KL 和正确 token NLL。余弦不反映整体幅值变化；相对误差应报告分母，避免近零输出误导。逐模块恢复高精度后观察整网改善，是验证敏感度的有效消融；逐层得分不是全局可加的真值。</p>
+<h2>5. 配方设计之一：尺度与分布变换</h2>
+<h3>5.1 尺度搜索</h3>
+<p>Max 依最大绝对值定范围，成本低且便于建立基线。百分位或裁剪缩小范围，允许少量饱和换取主体分辨率。MSE 搜索在候选上比较权重或激活重建误差。FP4 下必须同时考虑块尺度的编码误差，浮点搜索出的尺度不一定能被真实存储格式表示。</p>
+<p>Four Over Six 为 NVFP4 提供轻量候选比较[11]。以乘法重建约定看，最大幅值 a 映射到 4 或 6，对应 a/4 与 a/6，前者尺度更大。静态权重的选择离线完成。ModelOpt 的 NVFP4 MSE 与 Local Hessian 工程实现进一步搜索有效正 E4M3 候选；Local Hessian 用块输入统计加权候选误差[12]。</p>
+<p>Local Hessian 的局部矩阵可跨输出通道复用，避免完整输入维二阶矩阵的成本，但忽略跨块误差交互。它主要优化权重尺度，无法自动消除激活量化误差。RTN 是舍入规则，既可配合 Max，也可配合优化后的尺度；把 Max 和 RTN 当作同一概念会妨碍正确消融。</p>
+<h3>5.2 平移、缩放、旋转和重排</h3>
+<table>
+<thead>
+<tr>
+<th>变换</th>
+<th>全精度恒等式</th>
+<th>适用价值与执行约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平移</td>
+<td>XW+b=(X−T)W+(TW+b)</td>
+<td>修正非居中分布；偏置吸收受计算图限制</td>
+</tr>
+<tr>
+<td>对角缩放</td>
+<td>XW=(XS⁻¹)(SW)</td>
+<td>在权重和激活间分配动态范围；可折叠性影响运行开销</td>
+</tr>
+<tr>
+<td>正交旋转</td>
+<td>XW=(XO)(OᵀW)</td>
+<td>分散少数维度上的集中幅值；不可折叠部分需要在线执行</td>
+</tr>
+<tr>
+<td>通道排列</td>
+<td>XW=(XP)(PᵀW)</td>
+<td>改善分组或隔离异常通道；索引、布局与融合要共同处理</td>
+</tr>
+</tbody>
+</table>
+<p>SmoothQuant[3] 的经典尺度 sᵢ=max|Xᵢ|^α/max|Wᵢ|^(1−α) 将激活范围的一部分迁移到权重。AWQ[4] 根据激活统计保护重要权重通道，并非简单地把这些通道保留在高精度。QuaRot、SpinQuant[6,7]分别展示结构化旋转和学习旋转的作用。OmniQuant[5]将部分变换和裁剪参数交给优化过程。</p>
+<p>一般 SO≠OS，旋转前缩放与旋转后缩放不是同一配方。变换后必须重新统计分布和尺度。恒等式仅适用于配对变换的位置；旋转不能无条件穿过门控、位置编码或循环状态递推。所谓“无额外开销”需要证明变换已经折叠或融合，而非只证明变换在数学上等价。</p>
+<h2>6. 配方设计之二：补偿与恢复优化</h2>
+<h3>6.1 GPTQ 与权重自补偿</h3>
+<p>GPTQ[2]利用输入二阶信息，在一部分权重固定为量化值后，将误差补偿到尚未量化的权重。相对于独立最近舍入，它考虑了输入相关性。具体按行还是列处理取决于矩阵约定；常用实现沿输入特征推进并跨输出通道并行。阻尼、顺序、分组和前层误差都影响实际结果。</p>
+<p>GPTQ 的主要贡献是误差反馈，但完整实现还可包含量化器参数搜索。不能把“给定尺度下的舍入优化”理解成所有 GPTQ 实现都禁止调整尺度。与 Local Hessian、AWQ 等组合时应采用明确配方并消融；后置改尺度可能破坏原补偿。</p>
+<h3>6.2 低秩残差</h3>
+<p>用 E=W−Ŵ 表示残差，引入 A∈R^(d×r)、B∈R^(r×k)，执行 XŴ+(XA)B。截断 SVD 针对权重误差最优，而业务更可能关心 ‖X(E−AB)‖²；输入加权的低秩方法据此改变残差分解。统一评测[1]比较了相关路线，但其特定 SVD 补偿实现不能代表所有损失感知低秩方法。</p>
+<p>额外参数 r(d+k)，若以 FP16 存储，其字节占比应相对于已压缩主矩阵计算。在线还增加两次投影、可能的中间激活和调度成本；专用融合可以改变成本，但需要实测。残差谱集中、少数敏感层明显受益时，这条路线更值得研究。</p>
+<h3>6.3 可学习量化、QAT 与蒸馏</h3>
+<p>AutoRound[8]提供迭代舍入及相关量化参数优化，当前公开工具覆盖多种表示。Scale Learning[13]使 NVFP4 块尺度成为可学习参数；可冻结主权重，也可结合权重更新或蒸馏。STE 等梯度近似让离散前向进入优化过程，但梯度近似并不保证目标最优。</p>
+<p>分类应明确哪些参数训练、优化哪种损失、是否使用教师及推理是否新增算子。PTQ 中使用少量梯度优化并不必然等于完整模型 QAT。工程上可从只优化量化参数开始，只有业务差距足够大且预算允许时才扩大到主权重恢复。最终仍需用真实尺度编码和导出内核验收，防止训练模拟与部署不一致。</p>
+<h2>7. 混合精度、架构约束与推理状态</h2>
+<h3>7.1 精度分配</h3>
+<p>混合精度搜索根据质量代价和成本，在候选格式中为模块分配精度。代价可来自重建、梯度/Fisher 近似、模块消融或短任务评测；成本可以是字节数，也可以是指定负载下的延迟。平均位宽预算不等于峰值内存预算，更不等于时延预算。</p>
+<p>AutoQuantize[14]展示了公开的模块精度分配工作流。引擎可能要求融合投影统一格式、特定分组或共享尺度。搜索时应编码这些限制，并在完整模型上复评交互影响；没有工具能够仅凭局部敏感度自动保证所有引擎可部署。</p>
+<h3>7.2 架构特有的问题</h3>
+<p>MoE 的专家重要性与路由覆盖相关，低频专家的统计不确定性可能很高。稠密模型不存在同样的专家分配问题。多模态模型需要分开评价视觉编码器、连接模块和语言侧；混合注意力/循环模型需要观察状态误差随长度积累。架构应从 config 和实际图识别，不应由型号名称推断。</p>
+<p>剪枝、低秩压缩和量化可以组合，但删除通道或改变宽度同时改变容量、形状及可用内核。它们应作为结构变化分支单独归因，不能将权重文件进一步缩小都记为量化算法收益。</p>
+<h3>7.3 KV、循环状态与投机草稿</h3>
+<p>对普通全注意力，KV 载荷近似为 2×全注意力层数×KV头数×头维×驻留token×每元素字节，加尺度、对齐和页表。该式不能直接用于 MLA 的潜在缓存或循环状态。K 误差影响注意力排序，V 误差影响取回内容；KIVI[9]利用其统计差异设计不同粒度。</p>
+<p>较新的 AutoQuant KV[18]探索按层分配缓存精度。低位缓存还需要读写、尺度加载、前缀复用与注意力内核协同；仅存储为 FP8/FP4、不改变计算路径，可能引入额外转换。草稿量化或目标模型变更也会改变投机接受长度。服务收益应衡量每轮有效提交 token 除以整轮耗时，而不是只测目标模型的一次 forward。</p>
+<h2>8. 工业工具与成熟度：按组合核验</h2>
+<table>
+<thead>
+<tr>
+<th>组件或路线</th>
+<th>公开可用能力</th>
+<th>适用性判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ModelOpt[19]</td>
+<td>校准、混合精度、NVFP4 配方及导出；部分学习恢复能力</td>
+<td>核对模型、版本、并行方式及导出后端</td>
+</tr>
+<tr>
+<td>LLM Compressor[20]</td>
+<td>配方化 PTQ、GPTQ/AWQ 等组件与压缩模型导出</td>
+<td>核对格式、模块与消费端兼容；示例不能覆盖所有组合</td>
+</tr>
+<tr>
+<td>AutoRound[8]</td>
+<td>迭代量化与多格式导出，包含近期 FP4 路线</td>
+<td>区分模拟支持、真实 kernel 与实验功能</td>
+</tr>
+<tr>
+<td>vLLM / SGLang[15,16]</td>
+<td>消费量化产物、内核派发及缓存管理</td>
+<td>逐硬件、shape、版本验证精度回退和执行路径</td>
+</tr>
+<tr>
+<td>TensorRT-LLM[17]</td>
+<td>NVIDIA 推理后端与架构专用低精度执行</td>
+<td>检查模型、设备、插件/内核与构建配置</td>
+</tr>
+<tr>
+<td>旋转、低秩、细粒度搜索</td>
+<td>多种公开论文与部分工具实现</td>
+<td>“有算法代码”“能导出”“有高效服务”分别成立才构成部署候选</td>
+</tr>
+</tbody>
+</table>
+<p>INT4 W4A16 的 GPTQ/AWQ、W8A8 的 SmoothQuant/FP8 是已有较长工程积累的路线。NVFP4 在适配设备上已有官方产物和实现，但不能据此称所有 FP4 组合都同样成熟。工具更新速度快，应优先引用实际接口、版本和复现记录，而非永久有效的“最佳算法榜”。</p>
+<h2>9. 导出、性能分析与验收</h2>
+<h3>9.1 四级一致性验证</h3>
+<p>依次检查：高精度参考、模拟量化、真实打包解包、推理引擎输出。模拟到解包偏差重点检查格点、尺度精度、布局和转置；解包到引擎偏差重点检查融合、累加、输入/KV 尺度和后端路径。应在单张量、单层、固定 token logits 层面定位，再评价自由生成。浮点归约不同允许合理误差，生成分叉不能直接当成编码错误。</p>
+<p>交付产物应包含模型与数据版本、完整精度图、尺度和例外模块、工具版本、导出格式、支持的引擎设备，以及质量/性能报告。保留可重建配方；仅有量化权重不足以完成可追溯交付。</p>
+<h3>9.2 Prefill 与 Decode 的收益机制</h3>
+<p>Prefill 通常提供较大矩阵乘法形状，低精度计算可能受益；长上下文时注意力和状态计算占比也会上升。低并发 Decode 可能受权重或历史缓存带宽约束；动态量化、解码开销和小矩阵利用率会抵消字节节省。并发、投机、多轮缓存和张量并行改变这些比例，不能仅用“compute-bound/memory-bound”两个标签预测结果。</p>
+<p>若被优化路径占阶段时间 f、实际加速 s，忽略额外交互时，阶段耗时比例约为 (1−f)+f/s。需要从同一时间区间测量 f，不能用重叠 kernel 时长相加。scale 优化而不改布局和内核，主要影响质量；格式或形状改变才可能直接减少字节或计算。投机接受率和输出长度变化另行归因。</p>
+<h3>9.3 验收与发布</h3>
+<p>固定输入、输出预算和缓存命中，分别报告 TTFT、引擎 Prefill、Decode、端到端、吞吐、尾延迟与失败。真实业务评测另允许自然终止，避免强制输出掩盖循环和终止错误。SSE 一块多个 token 时不能将块间隔直接称逐 token 延迟。</p>
+<p>质量包括任务平均分、关键子集、长文证据位置、结构化输出、工具参数及多轮稳定性。数值初筛与任务放行分开；给出配对差、重复运行范围或适当的置信区间。固定池大小比较内存，固定预算比较容量，两者不混用。加入重启、满边界、取消重试、温度和连续负载。上线后数据模板、业务分布或后端升级均触发回归。</p>
+<h2>10. 统一评测提供的证据及其边界</h2>
+<p>Liu 等[1]把量化前变换与误差补偿分解，帮助比较不同组件，而非定义唯一工业流水线。其模型主要为文本 LLM，核心消融集中在特定规模与设置；不同表的结果不能任意跨模型合并。以下是该研究的条件性证据。</p>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>论文结果</th>
+<th>可支持的解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表 8，LLaMA-3.2-1B，INT4 W4A4 group-128</td>
+<td>优化旋转+GPTQ PPL 11.65；加优化缩放 10.89；再加低秩 10.87；BF16 9.76</td>
+<td>在此设置缩放贡献大于最后低秩支路；最优分数仍与 BF16 有差距</td>
+</tr>
+<tr>
+<td>表 15，同模型，无前变换、GPTQ+低秩</td>
+<td>g32/E8M0 12.69；g32/E4M3 11.18；g16/E8M0 12.25；g16/E4M3 10.83</td>
+<td>粒度与尺度编码分别影响质量，不能仅归因于 FP4 元素格点</td>
+</tr>
+<tr>
+<td>表 16，NVFP4、GPTQ</td>
+<td>Scaling 10.97；优化 Rotation+Scaling 11.04</td>
+<td>INT4 的变换收益不能直接迁移到微块 FP4</td>
+</tr>
+<tr>
+<td>表 18，LLaMA-3.1-8B，RTX 5090，B=1</td>
+<td>BF16→NVFP4：Prefill 4.98→2.45 ms；Decode 0.70→1.87 ms/step</td>
+<td>同一实现中阶段收益可相反；数值属于论文测试设置，不是通用服务延迟</td>
+</tr>
+</tbody>
+</table>
+<p>这些延迟不可外推到其他上下文长度、服务器或调度负载。多种子及配对检验有助于判断统计稳定性，但显著性不等于商业价值。论文的 low-rank 消融也不覆盖所有输入加权残差方法。对于只从表格提取的结果，完整复现仍须检查测试代码、序列长度、计时范围和计量单位，本文不将其用作跨框架排行榜。</p>
+<h2>11. 研究前沿：按落地证据分类</h2>
+<h3>11.1 格式感知尺度与学习恢复</h3>
+<p>Four Over Six、Local Hessian、Scale Learning[11–13]将微块尺度从格式元数据提升为优化变量。问题从“是否再多用一位”扩展到“固定编码空间中如何分配尺度与舍入”。研究挑战包括激活与权重联合误差、跨块相关、融合组共享尺度、长历史分布变化和可导代理与真实编码的一致性。已有公开实现不意味着某一候选普遍最优。</p>
+<h3>11.2 算法组合与自适应表示</h3>
+<p>AutoRound 当前主分支公开列出算法组合及残差式多位宽实验能力[8]，并明确标注部分为 experimental。它体现了从单算法到可配置组合的方向；要成为稳定部署方案，仍需验证码流、不同位宽的真实 kernel、重建开销和端到端收益。粒度更细也可能增加不规则访存和元数据，理论精度收益未必能变成有效吞吐。</p>
+<h3>11.3 缓存存储与计算联合量化</h3>
+<p>TensorRT-LLM 2026 年 11 月公开的 NVFP4 MLA 技术报告[21]将潜在缓存、注意力计算操作数和敏感位置编码通道补偿共同设计。该报告主要在特定 MLA 模型和 Rubin 硬件上展示结果，不能外推为 GQA、普通 KV、其他 GPU 或混合循环模型的通用收益。其研究价值在于：缓存格式若与读取它的计算路径联合设计，可以避免“存得更小但转换更慢”的问题。厂商报告仍需独立复现。</p>
+<h3>11.4 更贴近服务的质量预算</h3>
+<p>未来优化目标需要同时建模长上下文位置、MoE 专家覆盖、循环状态累积、投机接受率和缓存复用。局部 MSE 易计算，但与工具成功率、检索失败和长输出退化之间没有通用换算。面向服务的混合精度搜索，应使用真实候选实现的成本，并将不确定性和关键任务约束纳入验证。</p>
+<h2>12. 结论</h2>
+<p>工业量化的有效单位是模型、数值格式、配方、导出方式、硬件、引擎与负载共同构成的组合。正确流程先验证可执行性，再用代表性校准定位误差，以尺度、变换和补偿构造候选，通过完整模型分配与真实服务验收建立取舍。统一评测提供算法比较的局部证据，官方实现提供工程入口，两者都需要目标环境的质量和性能验证。当前前沿正在把优化重点扩展到微块尺度、学习恢复和状态计算协同；其价值应由明确边界下的可复现收益衡量。</p>
+<h2>参考文献与公开工程资料</h2>
+<ol>
+<li>Liu, Y.; Zhao, C.; Hu, G. <strong>A Comprehensive Evaluation on Quantization Techniques for Large Language Models.</strong> <a href="https://arxiv.org/abs/2507.17417" rel="noopener">arXiv:2507.17417</a>；<a href="https://doi.org/10.1016/j.patcog.2026.115182" rel="noopener">Pattern Recognition DOI</a>。综述及统一评测。</li>
+<li>Frantar et al. <strong>GPTQ.</strong> <a href="https://arxiv.org/abs/2210.17323" rel="noopener">arXiv:2210.17323</a>。</li>
+<li>Xiao et al. <strong>SmoothQuant.</strong> <a href="https://arxiv.org/abs/2211.10438" rel="noopener">arXiv:2211.10438</a>。</li>
+<li>Lin et al. <strong>AWQ.</strong> <a href="https://arxiv.org/abs/2306.00978" rel="noopener">arXiv:2306.00978</a>。</li>
+<li>Shao et al. <strong>OmniQuant.</strong> <a href="https://arxiv.org/abs/2308.13137" rel="noopener">arXiv:2308.13137</a>。</li>
+<li>Ashkboos et al. <strong>QuaRot.</strong> <a href="https://arxiv.org/abs/2404.00456" rel="noopener">arXiv:2404.00456</a>。</li>
+<li>Liu et al. <strong>SpinQuant.</strong> <a href="https://arxiv.org/abs/2405.16406" rel="noopener">arXiv:2405.16406</a>。</li>
+<li>
+<strong>AutoRound 项目与格式/算法说明。</strong> <a href="https://github.com/intel/auto-round" rel="noopener">官方仓库</a>。动态工程资料。</li>
+<li>Liu et al. <strong>KIVI.</strong> <a href="https://arxiv.org/abs/2402.02750" rel="noopener">arXiv:2402.02750</a>。</li>
+<li>NVIDIA. <strong>Introducing NVFP4 for Efficient and Accurate Low-Precision Inference.</strong> <a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/" rel="noopener">格式技术说明</a>。</li>
+<li>
+<strong>Four Over Six: More Accurate NVFP4 Quantization with Adaptive Block Scaling.</strong> <a href="https://arxiv.org/abs/2512.02010" rel="noopener">arXiv:2512.02010</a>。</li>
+<li>NVIDIA Model Optimizer. <strong>Local-Hessian Weight Scales.</strong> <a href="https://nvidia.github.io/Model-Optimizer/announcements/20260909-local-hessian.html" rel="noopener">技术文章</a>。</li>
+<li>NVIDIA Model Optimizer. <strong>Scale Learning.</strong> <a href="https://nvidia.github.io/Model-Optimizer/announcements/20260916-scale-learning.html" rel="noopener">技术文章</a>。</li>
+<li>NVIDIA Model Optimizer. <strong>AutoQuantize.</strong> <a href="https://nvidia.github.io/Model-Optimizer/announcements/20260824-autoquantize.html" rel="noopener">技术文章</a>。</li>
+<li>vLLM. <strong>Quantization and Activation Quantization Fallbacks.</strong> <a href="https://docs.vllm.ai/en/latest/features/quantization/" rel="noopener">官方文档</a>。动态工程资料。</li>
+<li>SGLang. <strong>Quantization.</strong> <a href="https://docs.sglang.io/docs/advanced_features/quantization" rel="noopener">官方文档</a>。动态工程资料。</li>
+<li>NVIDIA. <strong>TensorRT-LLM.</strong> <a href="https://github.com/NVIDIA/TensorRT-LLM" rel="noopener">官方仓库</a>。</li>
+<li>NVIDIA Model Optimizer. <strong>AutoQuant KV.</strong> <a href="https://nvidia.github.io/Model-Optimizer/announcements/20261008-autoquant-kv.html" rel="noopener">技术文章</a>。</li>
+<li>NVIDIA. <strong>Model Optimizer HF PTQ examples.</strong> <a href="https://github.com/NVIDIA/Model-Optimizer/tree/main/examples/hf_ptq" rel="noopener">官方实现</a>。</li>
+<li>vLLM Project. <strong>LLM Compressor.</strong> <a href="https://github.com/vllm-project/llm-compressor" rel="noopener">官方实现</a>。</li>
+<li>NVIDIA TensorRT-LLM. <strong>NVFP4 MLA: Unified 4-bit KV Cache Storage and Attention Compute.</strong> <a href="https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/blogs/tech_blog/blog33_NVFP4_MLA_Unified_4bit_KV_Cache_Storage_and_Attention_Compute_in_TensorRT-LLM.md" rel="noopener">技术报告</a>。2026-11 官方案例。</li>
+<li>OCP. <strong>Microscaling Formats (MX) Specification.</strong> <a href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf" rel="noopener">开放计算项目 MX 规范入口</a>。格式规范。</li>
+</ol>
+</div>
