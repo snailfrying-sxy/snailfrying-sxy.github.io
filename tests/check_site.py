@@ -4,6 +4,7 @@ import json
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -17,7 +18,10 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}"
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(channel="chrome",headless=True)
+        browser=p.chromium.launch(
+            channel="chrome", headless=True,
+            args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        )
         page=browser.new_page(viewport={"width":1440,"height":1000})
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
@@ -45,7 +49,100 @@ try:
         go("/2019/11/20/chapter3-感知机/",".katex")
         go("/archives/",".archive-row")
         go("/404.html",".missing-page")
+        article_path = "/2020/12/31/Spark-2-2-0-ALS-recommend-scala/"
+        go(article_path, ".article-description")
+        assert page.locator(".article-meta time").inner_text() == "2020-12-31"
+        assert page.locator("#reader-contents a").count() == 1
+        page.get_by_role("button", name="概览", exact=True).click()
+        assert page.locator("#reader-overview .site-profile").is_visible()
+        assert page.locator(".rail-tags a").count() > 10
+        page.get_by_role("button", name="目录", exact=True).click()
+        section_link = page.locator("#reader-contents a").first
+        anchor = section_link.get_attribute("href")
+        section_link.click()
+        page.wait_for_function("(anchor) => location.hash === anchor", arg=anchor)
+        page.locator("#article-comments").scroll_into_view_if_needed()
+        page.wait_for_function("scrollY > 320")
+        page.locator(".back-to-top").click()
+        page.wait_for_function("scrollY === 0")
+        page.locator(".companion-stage.is-animated").wait_for(timeout=12000)
+        page.emulate_media(reduced_motion="reduce")
+        page.locator(".companion-stage img").wait_for()
+        assert not page.locator(".companion-stage iframe").count()
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("""() => {
+            Object.defineProperty(navigator, "share", { value: undefined });
+            navigator.clipboard.writeText = async () => { throw new Error("clipboard denied"); };
+        }""")
+        page.get_by_role("button", name="分享文章", exact=True).click()
+        assert page.locator(".share-status input").input_value().endswith(article_path)
+
+        rows = [
+            {"objectId": "root", "nick": "访客甲", "comment": "<p>旧留言</p>", "createdAt": "2021-01-01T00:00:00Z"},
+            {"objectId": "child", "nick": "访客乙", "comment": '<p><a class="at">@访客甲</a>旧回复</p>',
+             "rid": "root", "pid": "root", "createdAt": "2021-01-02T00:00:00Z"},
+            {"objectId": "nested", "nick": "访客丙", "comment": "<p>二级回复<br>换行</p>",
+             "rid": "root", "pid": "child", "createdAt": "2021-01-03T00:00:00Z"},
+            *({"objectId": f"row-{n}", "nick": "匿名", "comment": "<p>历史留言</p>",
+               "createdAt": f"2021-02-{n:02d}T00:00:00Z"} for n in range(1, 19)),
+        ]
+        sent = []
+        requests = []
+        forbidden = False
+        page.on("request", lambda request: requests.append(request.url))
+
+        def discussion(route):
+            request = route.request
+            if forbidden:
+                route.fulfill(status=403, json={"error": "API domain whitelist"})
+            elif request.url.partition("?")[0].endswith("/Counter"):
+                route.fulfill(json={"results": [{"time": 42}]})
+            elif request.method == "POST":
+                saved = {"objectId": "new", "createdAt": "2027-01-01T00:00:00Z"}
+                sent.append(request.post_data_json)
+                rows.append({**saved, **sent[-1]})
+                route.fulfill(status=201, json=saved)
+            else:
+                params = parse_qs(urlsplit(request.url).query)
+                assert json.loads(params["where"][0]) == {"url": article_path}
+                start, limit = int(params["skip"][0]), int(params["limit"][0])
+                route.fulfill(json={"count": len(rows), "results": rows[start:start + limit]})
+
+        page.route("https://shared.lc-cn-n1-shared.com/1.1/classes/**", discussion)
+        go(article_path, "#comment-root")
+        assert page.locator("#comment-root #comment-child #comment-nested").is_visible()
+        assert page.locator("#comment-nested .comment-text").inner_text() == "二级回复\n换行"
+        assert page.locator("[data-visit-count]").inner_text() == "旧站访问 42"
+        page.get_by_role("button", name="加载更多", exact=True).click()
+        page.locator("#comment-row-18").wait_for()
+        page.get_by_role("button", name="回复 访客丙", exact=True).click()
+        page.locator(".comment-form input").fill("测试访客")
+        page.locator(".comment-form textarea").fill("<img src='should-not-load'>")
+        page.get_by_role("button", name="发送留言", exact=True).click()
+        reply = page.locator("#comment-nested #comment-new")
+        reply.wait_for()
+        assert sent[0]["rid"] == "root" and sent[0]["pid"] == "nested"
+        assert "&lt;img" in sent[0]["comment"] and reply.locator("img").count() == 0
+        assert page.locator("[data-discussion-count]").inner_text() == "评论 22"
+
+        forbidden = True
+        go(article_path, ".discussion")
+        page.get_by_text("原留言服务暂未授权本站域名", exact=False).wait_for()
+        assert page.locator(".comment-form").is_hidden()
+        assert page.get_by_role("link", name="查看旧站留言", exact=False).is_visible()
+
         page.set_viewport_size({"width":390,"height":844})
+        go(article_path, ".article-description")
+        assert page.locator(".reader-sidebar").is_hidden()
+        page.locator(".reader-toggle").click()
+        assert page.locator(".reader-sidebar").is_visible()
+        page.get_by_role("button", name="概览", exact=True).click()
+        assert page.locator("#reader-overview").is_visible()
+        page.get_by_role("button", name="目录", exact=True).click()
+        page.locator("#reader-contents a").first.click()
+        assert page.locator(".reader-sidebar").is_hidden()
+        assert not any("/snd/" in request for request in requests)
+        page.unroute("https://shared.lc-cn-n1-shared.com/1.1/classes/**")
         go("/",".post-card")
         page.click(".nav-toggle")
         assert page.locator("#snail-navigation").is_visible()
@@ -55,7 +152,7 @@ try:
         page.keyboard.press("Escape")
         go("/2019/11/20/chapter3-感知机/",".katex")
         assert not errors,errors
-        print("PASS: desktop and mobile search, category and article navigation, keyboard shortcuts, math, 404 and no page runtime errors")
+        print("PASS: desktop and mobile navigation, search, math, 404, reader controls, silent Live2D, sharing, comment threads and live-service fallback")
         browser.close()
 finally:
     server.shutdown()

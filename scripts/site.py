@@ -28,7 +28,8 @@ MANIFEST = ROOT / "source" / "posts.json"
 TEMPLATE = ROOT / "themes" / "snail-life" / "layout.html"
 PAGE_SIZE = 5
 IMAGE = "/images/ridge.jpg"
-VERSION = "20261224"
+VERSION = "20261225"
+PROFILE_NOTE = "您心底所憧憬的事物，一定在某个维度发生。"
 
 def esc(value):
     return escape(str(value), quote=True)
@@ -103,7 +104,7 @@ def head(title, description, path, post=None, noindex=False, canonical=None):
     robots = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f8f5">
+<meta name="theme-color" content="#f8f0e6">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="robots" content="{robots}">
@@ -124,7 +125,9 @@ def head(title, description, path, post=None, noindex=False, canonical=None):
 <link rel="stylesheet" href="/css/snail-redesign.css?v={VERSION}">
 {json_ld(data)}
 {extras}
-<script defer src="/js/snail-search.js?v={VERSION}"></script>"""
+<script defer src="/js/snail-search.js?v={VERSION}"></script>
+<script defer src="/js/site-extras.js?v={VERSION}"></script>
+{f'<script defer src="/js/discussion.js?v={VERSION}"></script>' if post else ""}"""
 
 def layout(title, desc, path, main, post=None, noindex=False, canonical=None):
     template=TEMPLATE.read_text(encoding="utf8")
@@ -139,11 +142,63 @@ def post_meta(p):
     c=p["categories"][0] if p["categories"] else None
     return '<div class="post-meta"><time datetime="'+esc(p["date"])+'">'+esc(p["date"][:10])+'</time>'+(' <span class="meta-divider">/</span> '+link(c["name"],c["url"]) if c else "")+'</div>'
 
+def article_meta(p, body):
+    parts = body.xpath(".//text()[not(ancestor::pre or ancestor::script or ancestor::style or ancestor::td[contains(@class,'gutter')])]")
+    prose = " ".join(parts).replace("[TOC]", "")
+    han = len(re.findall(r"[\u3400-\u9fff\U00020000-\U000323af]", prose))
+    words = len(re.findall(r"[^\W_]+", re.sub(r"[\u3400-\u9fff\U00020000-\U000323af]", " ", prose)))
+    minutes = max(1, math.ceil(han / 350 + words / 220))
+    categories = "、".join(link(c["name"], c["url"], "meta-category") for c in p["categories"])
+    category = f'<span class="meta-item">分类 {categories}</span>' if categories else ""
+    return (
+        '<div class="article-meta">'
+        f'<span class="meta-item">发布于 <time datetime="{esc(p["date"])}">{esc(p["date"][:10])}</time></span>'
+        f'{category}<a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a>'
+        '<span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span>'
+        f'<span class="meta-item">字数 {han + words:,}</span>'
+        f'<span class="meta-item">阅读约 {minutes} 分钟</span></div>'
+    )
+
+def topic_panel(tag_list, current_tags=()):
+    active = {tag["url"] for tag in current_tags}
+    tags = "".join(
+        link(tag["name"], tag["url"], "topic is-related" if tag["url"] in active else "topic")
+        for tag in tag_list
+    )
+    return f'<section class="rail-panel tag-panel"><h2><a href="/tags/">标签云</a></h2><div class="rail-tags">{tags}</div></section>'
+
+def profile_panel(post_count, category_count, tag_count):
+    entries = (("/archives/", post_count, "文章"), ("/categories/", category_count, "分类"), ("/tags/", tag_count, "标签"))
+    links = "".join(f'<a href="{path}"><strong>{count}</strong><span>{label}</span></a>' for path, count, label in entries)
+    return (
+        '<section class="rail-panel site-profile">'
+        f'<h2>snail json</h2><p>{PROFILE_NOTE}</p><div class="profile-counts">{links}</div>'
+        '<div class="profile-links"><a href="/atom.xml">RSS 订阅</a>'
+        '<a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section>'
+    )
+
+def comments(p):
+    old = "https://snailfrying.github.io" + url(p["url"]) + "#comments"
+    return f'''<div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="{esc(p["url"])}" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="{esc(old)}">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section>'''
+
 def card(p):
     tags="".join(link(t["name"],t["url"],"topic") for t in p["tags"][:3])
     return '<article class="post-card">'+post_meta(p)+f'<h2 class="post-title">{link(p["title"],p["url"],"post-card-title")}</h2><p class="post-excerpt">{esc(p["description"])}</p><div class="post-card-footer"><div class="post-card-tags">{tags}</div>{link("阅读文章 ↗",p["url"],"read-post")}</div></article>'
 
-def article(p, posts):
+def article(p, posts, tag_list, profile):
     body=html.fromstring(p["body"])
     for heading in body.xpath(".//h1"):
         heading.tag="h2"
@@ -151,14 +206,38 @@ def article(p, posts):
     for i,node in enumerate(body.xpath(".//h2|.//h3|.//h4|.//h5|.//h6"),1):
         if not node.get("id"): node.set("id","section-"+str(i))
         name=" ".join(node.text_content().split())
-        if name: headings.append((node.get("id"),name))
-    toc='<aside class="article-toc rail-panel"><h2>本文目录</h2><nav>'+''.join(f'<a href="#{esc(url(id))}">{esc(name)}</a>' for id,name in headings[:50])+'</nav></aside>' if len(headings)>2 else ""
+        if name: headings.append((node.get("id"), name, int(node.tag[1])))
+    levels = sorted({level for _, _, level in headings})
+    sections = "".join(
+        f'<a class="toc-level-{min(3, levels.index(level))}" href="#{esc(quote(anchor, safe=""))}">{esc(name)}</a>'
+        for anchor, name, level in headings
+    )
+    if not sections:
+        sections = f'<a href="#article-title">{esc(p["title"])}</a>'
+    toc = (
+        '<aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏">'
+        '<section class="rail-panel">'
+        '<div class="sidebar-tabs" role="group" aria-label="文章侧栏视图">'
+        '<button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button>'
+        '<button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div>'
+        f'<div id="reader-contents"><nav aria-label="本文目录">{sections}</nav></div>'
+        f'<div id="reader-overview" hidden><p class="reader-description">{esc(p["description"])}</p>{profile}</div>'
+        '</section>'
+        f'{topic_panel(tag_list, p["tags"])}</aside>'
+    )
     tags="".join(link(t["name"],t["url"],"topic") for t in p["tags"])
     pos=posts.index(p); adjacent=[]
     if pos+1<len(posts): adjacent.append(("上一篇",posts[pos+1]))
     if pos>0: adjacent.append(("下一篇",posts[pos-1]))
     prevnext='<nav class="post-nav">'+''.join(f'<div class="post-nav-item"><span>{label}</span>{link(item["title"],item["url"])}</div>' for label,item in adjacent)+'</nav>'
-    return '<div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header">'+post_meta(p)+f'<h1 class="article-title">{esc(p["title"])}</h1></header>'+html.tostring(body,encoding="unicode")+'<div class="article-footer"><div class="article-tags">'+tags+'</div></div></article>'+prevnext+'</div>'+toc+'</div>'
+    return (
+        '<div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a>'
+        f'<article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">{esc(p["title"])}</h1>'
+        f'{article_meta(p, body)}<p class="article-description">{esc(p["description"])}</p></header>'
+        f'{html.tostring(body, encoding="unicode")}<div class="article-footer"><div class="article-tags">{tags}</div>'
+        '<button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article>'
+        f'{prevnext}{comments(p)}</div>{toc}</div>'
+    )
 
 def paginate(base, number, total):
     if total<=1:return ""
@@ -179,12 +258,18 @@ def topics(posts,key):
             entry["count"]+=1
     return sorted(result.values(),key=lambda x:(-x["count"],x["name"].casefold()))
 
-def home(items,posts,number,total):
-    categories=topics(posts,"categories"); tags=topics(posts,"tags")
+def home(items, posts, number, total, categories, tags, profile):
     hero=""
     if number==1:
         hero=f'<section class="shell homepage-intro"><img src="{IMAGE}" alt="山间湖泊与林间小屋" width="1400" height="900" fetchpriority="high"><div class="intro-copy"><p class="eyebrow">SNAIL LIFE · SINCE 2019</p><h1>慢一点，<br>写下来。</h1><p>记录算法、数据与生活中的发现。那些曾经想明白的事，值得再翻一次。</p><div class="intro-facts"><a href="/archives/"><strong>{len(posts)}</strong>篇文章</a><a href="/categories/"><strong>{len(categories)}</strong>个分类</a><a href="/tags/"><strong>{len(tags)}</strong>个标签</a></div></div></section>'
-    side='<aside class="home-rail"><section class="rail-panel"><h2>探索主题</h2><div class="rail-topics">'+''.join(f'<a href="{esc(url(t["url"]))}"><span>{esc(t["name"])}</span><span>{t["count"]}</span></a>' for t in categories[:7])+'</div><a class="rail-more" href="/categories/">所有分类 →</a></section><section class="rail-panel"><h2>关于 Snail Life</h2><p>技术笔记与生活随想，从 2019 年开始记录。</p><a class="rail-more" href="https://github.com/snailfrying-sxy">GitHub ↗</a></section></aside>'
+    category_links = "".join(
+        f'<a href="{esc(url(item["url"]))}"><span>{esc(item["name"])}</span><span>{item["count"]}</span></a>'
+        for item in categories[:7]
+    )
+    side = (
+        f'<aside class="home-rail" aria-label="博客概览">{profile}{topic_panel(tags)}'
+        f'<section class="rail-panel"><h2><a href="/categories/">分类</a></h2><div class="rail-topics">{category_links}</div></section></aside>'
+    )
     heading="最新文章" if number==1 else "文章列表"
     h1="" if number==1 else '<h1 class="visually-hidden">文章列表</h1>'
     return hero+f'<div class="shell home-layout"><section>{h1}<div class="section-heading"><h2>{heading}</h2><a href="/archives/">查看归档 →</a></div><div class="post-list">' + ''.join(card(p) for p in items)+'</div>'+paginate("/",number,total)+'</section>'+side+'</div>'
@@ -201,13 +286,16 @@ def taxonomy(posts,key,title):
 
 def build(output:Path):
     posts=read_posts()
+    categories = topics(posts, "categories")
+    tags = topics(posts, "tags")
+    profile = profile_panel(len(posts), len(categories), len(tags))
     output.mkdir(parents=True,exist_ok=True)
     pages={}
     indexable=[]
     def add(path,title,description,main,post=None,noindex=False,canonical=None):
         pages[route_file(path)]=layout(title,description,path,main,post,noindex,canonical)
         if not noindex:indexable.append((path,post["updated"][:10] if post else None))
-    for p in posts:add(p["url"],p["title"],p["description"],article(p,posts),p)
+    for p in posts:add(p["url"],p["title"],p["description"],article(p, posts, tags, profile),p)
     groups=defaultdict(list)
     labels={"/":"文章","/archives/":"文章归档"}
     for p in posts:
@@ -228,7 +316,7 @@ def build(output:Path):
             selected=items[(n-1)*PAGE_SIZE:n*PAGE_SIZE]
             title=("首页" if base=="/" and n==1 else labels[base])+(f" 第 {n} 页" if n>1 else "")
             desc=f"{NAME} {title}，共 {len(items)} 篇文章。浏览算法、数据和生活笔记。"
-            main=home(selected,posts,n,total) if base=="/" else listing(labels[base]+(f" 第 {n} 页" if n>1 else ""),selected,base,n,total)
+            main=home(selected,posts,n,total,categories,tags,profile) if base=="/" else listing(labels[base]+(f" 第 {n} 页" if n>1 else ""),selected,base,n,total)
             add(path,title,desc,main)
     for key,title in (("tags","标签"),("categories","分类")):
         add("/"+key+"/",title,f"按主题浏览 {NAME} 的全部{title}，共 {len(topics(posts,key))} 个主题。",taxonomy(posts,key,title))
@@ -277,12 +365,23 @@ def build(output:Path):
     if output.resolve()!=ROOT:
         for name in ("css","js","images","image","assets"):
             shutil.copytree(ROOT/name,output/name,dirs_exist_ok=True)
+        companion = ROOT / "live2dw"
+        stage = output / "live2dw"
+        stage.mkdir(exist_ok=True)
+        for name in ("companion.html", "companion.css", "companion.js"):
+            shutil.copy2(companion / name, stage / name)
+        (stage / "lib").mkdir(exist_ok=True)
+        for name in ("L2Dwidget.min.js", "L2Dwidget.0.min.js"):
+            shutil.copy2(companion / "lib" / name, stage / "lib" / name)
+        shutil.copytree(companion / "assets", stage / "assets", dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("snd", "shizuku.model.json"))
     print(f"Built {len(pages)} pages, {len(posts)} posts, {len(indexable)} sitemap URLs",flush=True)
     return pages
 
 def check(output):
     posts=read_posts(); fail=[]
-    paths=[p for p in output.rglob("*.html") if "lib" not in p.relative_to(output).parts and "source" not in p.relative_to(output).parts and "themes" not in p.relative_to(output).parts and ".git" not in p.relative_to(output).parts and "public" not in p.relative_to(output).parts]
+    ignored = {"lib", "source", "themes", ".git", "public", "live2dw"}
+    paths = [p for p in output.rglob("*.html") if ignored.isdisjoint(p.relative_to(output).parts)]
     actual={p.relative_to(output).as_posix() for p in paths}
     all_files={p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
     for p in paths:

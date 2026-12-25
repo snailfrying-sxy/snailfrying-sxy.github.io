@@ -140,7 +140,7 @@
     function fallback() {
       const caption = document.createElement("div");
       caption.className = "image-unavailable";
-      caption.textContent = (image.alt || "????") + " ? ????????";
+      caption.textContent = (image.alt || "文章图片") + " · 暂时无法加载";
       image.replaceWith(caption);
     }
     image.addEventListener("error", fallback, { once: true });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f8f5">
+<meta name="theme-color" content="#f8f0e6">
 <title>python algorithms string · Snail Life</title>
 <meta name="description" content="给定一个字符串，要求把字符串前面的若干个字符移动到字符串的尾部，如把字符串“abcdef”前面的2个字符’a’和’b’移动到字符串的尾部，使得原字符串变成字符串“cdefab”。请写一个函数完成此功能，要求对长度为n的字符串操作的时间复杂度为 O(n)，空间复杂度为 O(1)。">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -21,15 +21,17 @@
 <meta name="twitter:title" content="python algorithms string · Snail Life">
 <meta name="twitter:description" content="给定一个字符串，要求把字符串前面的若干个字符移动到字符串的尾部，如把字符串“abcdef”前面的2个字符’a’和’b’移动到字符串的尾部，使得原字符串变成字符串“cdefab”。请写一个函数完成此功能，要求对长度为n的字符串操作的时间复杂度为 O(n)，空间复杂度为 O(1)。">
 <meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
-<link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"python algorithms string · Snail Life","url":"https://snailfrying-sxy.github.io/2019/10/30/python-algorithms-string/","description":"给定一个字符串，要求把字符串前面的若干个字符移动到字符串的尾部，如把字符串“abcdef”前面的2个字符’a’和’b’移动到字符串的尾部，使得原字符串变成字符串“cdefab”。请写一个函数完成此功能，要求对长度为n的字符串操作的时间复杂度为 O(n)，空间复杂度为 O(1)。","headline":"python algorithms string","datePublished":"2019-10-30T11:44:55.000Z","dateModified":"2020-01-17T09:19:03.813Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2019/10/30/python-algorithms-string/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"Python","item":"https://snailfrying-sxy.github.io/categories/Python/"},{"@type":"ListItem","position":3,"name":"python algorithms string","item":"https://snailfrying-sxy.github.io/2019/10/30/python-algorithms-string/"}]}</script>
-<script defer src="/js/snail-search.js?v=20261224"></script>
+<script defer src="/js/snail-search.js?v=20261225"></script>
+<script defer src="/js/site-extras.js?v=20261225"></script>
+<script defer src="/js/discussion.js?v=20261225"></script>
 </head>
-<body class="snail-blog">
+<body class="snail-blog" id="page-top">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
-<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2019-10-30T11:44:55.000Z">2019-10-30</time> <span class="meta-divider">/</span> <a class="" href="/categories/Python/">Python</a></div><h1 class="article-title">python algorithms string</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">python algorithms string</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2019-10-30T11:44:55.000Z">2019-10-30</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/Python/">Python</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 405</span><span class="meta-item">阅读约 2 分钟</span></div><p class="article-description">给定一个字符串，要求把字符串前面的若干个字符移动到字符串的尾部，如把字符串“abcdef”前面的2个字符’a’和’b’移动到字符串的尾部，使得原字符串变成字符串“cdefab”。请写一个函数完成此功能，要求对长度为n的字符串操作的时间复杂度为 O(n)，空间复杂度为 O(1)。</p></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
 
 
@@ -61,7 +63,30 @@
 
 
     </div>
-<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/10/30/chapter2-array-matrix-algorithm/">chapter2_array_matrix_algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/10/31/asyncc%E5%AE%9E%E8%B7%B5/">asyncc实践</a></div></nav></div><aside class="article-toc rail-panel"><h2>本文目录</h2><nav><a href="#1-1-%E6%97%8B%E8%BD%AC%E5%AD%97%E7%AC%A6%E4%B8%B2">1.1 旋转字符串</a><a href="#%E9%A2%98%E7%9B%AE%E6%8F%8F%E8%BF%B0">题目描述</a><a href="#%E6%96%B9%E6%B3%95%EF%BC%9A%E4%B8%89%E6%AD%A5%E5%8F%8D%E8%BD%AC%E6%B3%95">方法：三步反转法</a><a href="#1-2-%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8C%B9%E9%85%8D">1.2 字符串匹配</a><a href="#1-3-%E5%90%84%E7%A7%8D%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%AE%97%E6%B3%95%EF%BC%88easy%EF%BC%89">1.3 各种字符串算法（easy）</a></nav></aside></div></main>
-<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2019/10/30/chapter2-array-matrix-algorithm/">chapter2_array_matrix_algorithm</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2019/10/31/asyncc%E5%AE%9E%E8%B7%B5/">asyncc实践</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2019/10/30/python-algorithms-string/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2019/10/30/python-algorithms-string/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#1-1-%E6%97%8B%E8%BD%AC%E5%AD%97%E7%AC%A6%E4%B8%B2">1.1 旋转字符串</a><a class="toc-level-1" href="#%E9%A2%98%E7%9B%AE%E6%8F%8F%E8%BF%B0">题目描述</a><a class="toc-level-2" href="#%E6%96%B9%E6%B3%95%EF%BC%9A%E4%B8%89%E6%AD%A5%E5%8F%8D%E8%BD%AC%E6%B3%95">方法：三步反转法</a><a class="toc-level-1" href="#1-2-%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8C%B9%E9%85%8D">1.2 字符串匹配</a><a class="toc-level-2" href="#1-3-%E5%90%84%E7%A7%8D%E5%AD%97%E7%AC%A6%E4%B8%B2%E7%AE%97%E6%B3%95%EF%BC%88easy%EF%BC%89">1.3 各种字符串算法（easy）</a></nav></div><div id="reader-overview" hidden><p class="reader-description">给定一个字符串，要求把字符串前面的若干个字符移动到字符串的尾部，如把字符串“abcdef”前面的2个字符’a’和’b’移动到字符串的尾部，使得原字符串变成字符串“cdefab”。请写一个函数完成此功能，要求对长度为n的字符串操作的时间复杂度为 O(n)，空间复杂度为 O(1)。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>54</strong><span>文章</span></a><a href="/categories/"><strong>12</strong><span>分类</span></a><a href="/tags/"><strong>20</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><h2><a href="/tags/">标签云</a></h2><div class="rail-tags"><a class="topic is-related" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/python/">python</a><a class="topic" href="/tags/thread/">thread</a><a class="topic" href="/tags/db2/">db2</a><a class="topic" href="/tags/hive/">hive</a><a class="topic" href="/tags/sql/">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a><a class="topic" href="/tags/Anaconda/">Anaconda</a><a class="topic" href="/tags/github/">github</a><a class="topic" href="/tags/linux/">linux</a><a class="topic" href="/tags/markdown/">markdown</a><a class="topic" href="/tags/Optimization/">Optimization</a><a class="topic" href="/tags/self-study/">self-study</a><a class="topic" href="/tags/site/">site</a><a class="topic" href="/tags/statistics/">statistics</a><a class="topic" href="/tags/vim/">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
 </body>
 </html>

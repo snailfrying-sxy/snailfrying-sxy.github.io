@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f8f5">
+<meta name="theme-color" content="#f8f0e6">
 <title>Spark 2.2 与 Scala 的逻辑回归实践 · Snail Life</title>
 <meta name="description" content="记录 Spark 2.2 下使用 Scala 读取 Hive 数据、构建 DataFrame、训练逻辑回归模型和评估结果的过程。">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -21,15 +21,17 @@
 <meta name="twitter:title" content="Spark 2.2 与 Scala 的逻辑回归实践 · Snail Life">
 <meta name="twitter:description" content="记录 Spark 2.2 下使用 Scala 读取 Hive 数据、构建 DataFrame、训练逻辑回归模型和评估结果的过程。">
 <meta name="twitter:image" content="https://snailfrying-sxy.github.io/images/ridge.jpg">
-<link rel="stylesheet" href="/css/snail-redesign.css?v=20261224">
+<link rel="stylesheet" href="/css/snail-redesign.css?v=20261225">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Spark 2.2 与 Scala 的逻辑回归实践 · Snail Life","url":"https://snailfrying-sxy.github.io/2020/12/31/Spark-2-2-0-LogisticRegression-scala/","description":"记录 Spark 2.2 下使用 Scala 读取 Hive 数据、构建 DataFrame、训练逻辑回归模型和评估结果的过程。","headline":"Spark 2.2 与 Scala 的逻辑回归实践","datePublished":"2020-12-31T08:34:10.000Z","dateModified":"2021-04-30T07:03:26.614Z","author":{"@type":"Person","name":"snailfrying"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://snailfrying-sxy.github.io/2020/12/31/Spark-2-2-0-LogisticRegression-scala/"},"publisher":{"@type":"Organization","name":"Snail Life"},"inLanguage":"zh-CN"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://snailfrying-sxy.github.io/"},{"@type":"ListItem","position":2,"name":"spark","item":"https://snailfrying-sxy.github.io/categories/spark/"},{"@type":"ListItem","position":3,"name":"Spark 2.2 与 Scala 的逻辑回归实践","item":"https://snailfrying-sxy.github.io/2020/12/31/Spark-2-2-0-LogisticRegression-scala/"}]}</script><link rel="stylesheet" href="/assets/katex/katex.min.css"><script defer src="/assets/katex/katex.min.js"></script><script defer src="/assets/katex/auto-render.min.js"></script>
-<script defer src="/js/snail-search.js?v=20261224"></script>
+<script defer src="/js/snail-search.js?v=20261225"></script>
+<script defer src="/js/site-extras.js?v=20261225"></script>
+<script defer src="/js/discussion.js?v=20261225"></script>
 </head>
-<body class="snail-blog">
+<body class="snail-blog" id="page-top">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><nav class="shell navigation" aria-label="主导航"><a href="/" class="brand"><span class="brand-symbol" aria-hidden="true">s.</span><span class="brand-name">Snail Life</span></a><div id="snail-navigation" class="navigation-links"><a href="/" aria-current="page">文章</a><a href="/archives/">归档</a><a href="/tags/">标签</a><a href="/categories/">分类</a></div><div class="navigation-actions"><button class="nav-search" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="snail-search"><span aria-hidden="true">⌕</span> 搜索 <kbd>Ctrl K</kbd></button><button class="nav-toggle" type="button" aria-label="展开导航" aria-controls="snail-navigation" aria-expanded="false">☰</button></div></nav></header>
-<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><div class="post-meta"><time datetime="2020-12-31T08:34:10.000Z">2020-12-31</time> <span class="meta-divider">/</span> <a class="" href="/categories/spark/">spark</a></div><h1 class="article-title">Spark 2.2 与 Scala 的逻辑回归实践</h1></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
+<main id="main" tabindex="-1"><div class="shell article-layout"><div><a class="back-link" href="/">← 返回文章</a><article class="post-block"><header class="article-header"><h1 class="article-title" id="article-title">Spark 2.2 与 Scala 的逻辑回归实践</h1><div class="article-meta"><span class="meta-item">发布于 <time datetime="2020-12-31T08:34:10.000Z">2020-12-31</time></span><span class="meta-item">分类 <a class="meta-category" href="/categories/spark/">spark</a></span><a class="meta-item" href="#article-comments"><span data-discussion-count>评论</span></a><span class="meta-item" data-visit-count title="旧站访问统计">访问 —</span><span class="meta-item">字数 61</span><span class="meta-item">阅读约 1 分钟</span></div><p class="article-description">记录 Spark 2.2 下使用 Scala 读取 Hive 数据、构建 DataFrame、训练逻辑回归模型和评估结果的过程。</p></header><div class="article-body" itemprop="articleBody" data-snail-article-body="">
 
 
 
@@ -48,7 +50,30 @@
 
 
     </div>
-<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/12/02/github-ssh-%E5%85%8D%E5%AF%86%E7%99%BB%E5%BD%95/">GitHub SSH 免密登录配置笔记</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/12/31/Spark-2-2-0-ALS-recommend-scala/">Spark 2.2 与 Scala 的 ALS 推荐算法实践</a></div></nav></div></div></main>
-<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></footer>
+<div class="article-footer"><div class="article-tags"><a class="topic" href="/tags/algorithms/">algorithms</a></div><button class="share-article" type="button" data-share>分享文章</button><span class="share-status" role="status"></span></div></article><nav class="post-nav"><div class="post-nav-item"><span>上一篇</span><a class="" href="/2020/12/02/github-ssh-%E5%85%8D%E5%AF%86%E7%99%BB%E5%BD%95/">GitHub SSH 免密登录配置笔记</a></div><div class="post-nav-item"><span>下一篇</span><a class="" href="/2020/12/31/Spark-2-2-0-ALS-recommend-scala/">Spark 2.2 与 Scala 的 ALS 推荐算法实践</a></div></nav><div id="comments"></div><section class="rail-panel discussion" id="article-comments" data-path="/2020/12/31/Spark-2-2-0-LogisticRegression-scala/" aria-labelledby="discussion-heading">
+<div class="discussion-heading"><h2 id="discussion-heading">留言与回复</h2><a href="https://snailfrying.github.io/2020/12/31/Spark-2-2-0-LogisticRegression-scala/#comments">查看旧站留言 ↗</a></div>
+<p class="discussion-status" role="status"></p>
+<button type="button" data-load-comments hidden>重新加载留言</button>
+<ol class="comment-list" hidden></ol>
+<button type="button" data-more-comments hidden>加载更多</button>
+<form class="comment-form" hidden>
+<div class="reply-to" hidden><span></span><button type="button" data-cancel-reply>取消回复</button></div>
+<label>昵称（可选）<input name="nick" type="text" maxlength="40" autocomplete="nickname" placeholder="匿名"></label>
+<label>留言<textarea name="comment" rows="4" minlength="2" maxlength="2000" required placeholder="写下你的想法"></textarea></label>
+<div class="comment-actions"><button type="submit">发送留言</button><span class="comment-feedback" role="status"></span></div>
+</form>
+<noscript><p>开启 JavaScript 后可在这里查看留言和回复。</p></noscript>
+</section></div><aside class="article-toc reader-sidebar" id="reader-sidebar" aria-label="文章侧栏"><section class="rail-panel"><div class="sidebar-tabs" role="group" aria-label="文章侧栏视图"><button type="button" data-reader-tab="contents" aria-controls="reader-contents" aria-pressed="true">目录</button><button type="button" data-reader-tab="overview" aria-controls="reader-overview" aria-pressed="false">概览</button></div><div id="reader-contents"><nav aria-label="本文目录"><a class="toc-level-0" href="#Spark-2-2-0-LogisticRegression-scala">Spark_2.2.0_LogisticRegression_scala</a></nav></div><div id="reader-overview" hidden><p class="reader-description">记录 Spark 2.2 下使用 Scala 读取 Hive 数据、构建 DataFrame、训练逻辑回归模型和评估结果的过程。</p><section class="rail-panel site-profile"><h2>snail json</h2><p>您心底所憧憬的事物，一定在某个维度发生。</p><div class="profile-counts"><a href="/archives/"><strong>54</strong><span>文章</span></a><a href="/categories/"><strong>12</strong><span>分类</span></a><a href="/tags/"><strong>20</strong><span>标签</span></a></div><div class="profile-links"><a href="/atom.xml">RSS 订阅</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a></div></section></div></section><section class="rail-panel tag-panel"><h2><a href="/tags/">标签云</a></h2><div class="rail-tags"><a class="topic is-related" href="/tags/algorithms/">algorithms</a><a class="topic" href="/tags/python/">python</a><a class="topic" href="/tags/thread/">thread</a><a class="topic" href="/tags/db2/">db2</a><a class="topic" href="/tags/hive/">hive</a><a class="topic" href="/tags/sql/">sql</a><a class="topic" href="/tags/%E9%9A%8F%E7%AC%94/">随笔</a><a class="topic" href="/tags/Anaconda/">Anaconda</a><a class="topic" href="/tags/github/">github</a><a class="topic" href="/tags/linux/">linux</a><a class="topic" href="/tags/markdown/">markdown</a><a class="topic" href="/tags/Optimization/">Optimization</a><a class="topic" href="/tags/self-study/">self-study</a><a class="topic" href="/tags/site/">site</a><a class="topic" href="/tags/statistics/">statistics</a><a class="topic" href="/tags/vim/">vim</a><a class="topic" href="/tags/win10%E5%BF%AB%E6%8D%B7%E9%94%AE/">win10快捷键</a><a class="topic" href="/tags/%E5%8F%A4%E6%9C%88%E5%B1%B1%E9%A3%8E/">古月山风</a><a class="topic" href="/tags/%E6%A2%A6%E6%83%B3/">梦想</a><a class="topic" href="/tags/%E7%A0%B4%E6%99%93/">破晓</a></div></section></aside></div></main>
+<footer class="shell site-footer"><p>© 2019–2026 Snail Life</p><div class="footer-links"><a href="/atom.xml">RSS</a><a href="https://github.com/snailfrying-sxy">GitHub ↗</a><a href="#page-top">返回顶部 ↑</a></div></footer>
+<div class="reading-tools" aria-label="阅读工具">
+<button type="button" class="reader-toggle" aria-controls="reader-sidebar" hidden>☰ <span>侧栏</span></button>
+<a class="back-to-top" href="#page-top" aria-label="返回顶部" hidden>↑</a>
+</div>
+<div class="companion" hidden>
+<div class="companion-stage" id="companion-stage">
+<img src="/images/shizuku.webp" alt="" width="440" height="700" loading="lazy" decoding="async">
+</div>
+<button class="companion-toggle" type="button" aria-controls="companion-stage">看板娘</button>
+</div>
 </body>
 </html>
