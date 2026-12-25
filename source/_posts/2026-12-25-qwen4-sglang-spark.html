@@ -1,11 +1,21 @@
 <div class="article-body" data-snail-article-body="">
-<p>我把单台 NVIDIA DGX Spark 上运行 Qwen4-35B-A3B 的部署流程整理成了 <a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark" rel="noopener">Qwen4 SGLang Spark</a>。这套文本服务采用原生 SGLang + DFlash2。此前的单机对照中，我的优化版本在 64K 和 128K 冷请求上比当时实测的 Sparkles 配置耗时更短，同一套冻结题集的成绩也更高。</p>
-<h2>单台 Spark 的速度与准确率</h2>
-<p>在单请求、零前缀缓存、512 个输出 token 的条件下，65,536 token 输入的端到端中位耗时为 9.990 秒，历史 Sparkles 对照为 12.448 秒，下降 19.7%。128,000 token 输入分别为 18.084 秒和 21.117 秒，下降 14.4%。优化版每档取 3 次中位数，Sparkles 分别有 2 次和 3 次样本，采用当时各档测试中最快的配置。</p>
-<p>同一套冻结 488 题中，优化版得分 316/488，所测 Sparkles 配置为 294/488，按题数计算相差 4.51 个百分点。优化版该轮测试传输错误为 0。另一轮对原始 SGLang 基座的发布验收得到 318/488 对 313/488，接口检查通过 8/8。这些数字对应历史测试的版本与负载。</p>
-<h2>公开配方如何运行</h2>
-<p>仓库提供绑定公开镜像版本的 ARM64 容器、部署配置和验收脚本。容器直接启动原生 SGLang，使用公开的 Qwen4 NVFP4 目标模型和 DFlash2 草稿模型。首次启动用 <code>smoke</code> 检查模型和对话 API。<code>text-256k</code> 提供 256K 总上下文和 3 个并发槽位，实际并发容量取决于负载与统一内存占用。</p>
-<p>在 Codex 中打开项目后，可以用 <code>$qwen4-sglang-spark</code> 技能部署。冷测脚本使用合成文本，检查输入、512 个实际输出 token、零缓存命中和完整的流式响应，并保留三个样本和中位数。本次发布完成了配置和模拟 API 检查。公开配方的 GB10 实机成绩有待测量。</p>
-<h2>致谢和许可</h2>
-<p>感谢 Sparkles 作者与贡献者公开了适用于 GB10 的推理引擎、部署资料和测量方法。仓库 README 提供英文和中文版本。自编内容采用 MIT + NO CLAUDE（MITNC-1.0）源码公开许可证，上游依赖适用各自条款。<a href="https://github.com/devteapot/Sparkles" rel="noopener">Sparkles 项目</a> · <a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark/blob/main/LICENSE" rel="noopener">许可证全文</a></p>
+<p>单台 NVIDIA DGX Spark 上，Qwen4-35B-A3B 能否在处理长提示词时更快，同时保持任务得分？我在 GB10 上用原生 SGLang + DFlash2 做了这组优化，并把可以公开复现的配置和验收流程整理成了 <a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark" rel="noopener">Qwen4 SGLang Spark</a>。</p>
+<h2>相对原始 SGLang，冷请求耗时降低约 55%</h2>
+<table><thead><tr><th>输入</th><th>Prefill（tok/s）</th><th>Decode（tok/s）</th><th>端到端</th></tr></thead><tbody>
+<tr><td>64K</td><td>3,774 → 9,777</td><td>88.06 → 138.97</td><td>25.881 → 11.394 秒（−56.0%）</td></tr>
+<tr><td>128K</td><td>4,065 → 9,740</td><td>52.98 → 91.92</td><td>41.922 → 18.923 秒（−54.9%）</td></tr>
+</tbody></table>
+<p>表中是同一台 GB10 上原始部署到优化版的变化。单请求、前缀缓存零命中、固定生成 512 个 token，每档各跑 3 次并取中位数。完整 BF16 权重的表现需要另做同口径对照。</p>
+<h2>相对 Sparkles，优势集中在 Prefill</h2>
+<table><thead><tr><th>输入</th><th>Prefill（tok/s）</th><th>Decode（tok/s）</th><th>端到端</th></tr></thead><tbody>
+<tr><td>65,536 token</td><td>7,048.5 → 10,014.6</td><td>163.8 → 148.7</td><td>12.448 → 9.990 秒（−19.7%）</td></tr>
+<tr><td>128,000 token</td><td>7,854.6 → 9,921.1</td><td>106.6 → 98.2</td><td>21.117 → 18.084 秒（−14.4%）</td></tr>
+</tbody></table>
+<p>这是另一组固定输入测试，表中为历史 Sparkles 到优化版的变化。Sparkles 在两档的 Decode 都更快，但优化版把长提示词的 Prefill 从 9.30 秒压到 6.54 秒、从 16.30 秒压到 12.90 秒，足以缩短端到端等待。两边重放相同提示词 token ID，单请求、零前缀命中、固定 512 输出。各档选取当时端到端中位耗时最低的 Sparkles 配置，64K 有 2 次样本，128K 有 3 次。优化版每档有 3 次样本。</p>
+<h2>冻结准确率和接口验收</h2>
+<p>对原始 SGLang 的发布验收为 318/488 对 313/488，提高 1.02 个百分点，传输错误 0 次，接口检查 8/8 通过。长文检索为 19/20，原始基座为 20/20。历史 Sparkles 对照为 316/488 对 294/488，提高 4.51 个百分点。两个结果分别对应各自的测试轮次。</p>
+<h2>用 Codex 技能复现公开配置</h2>
+<p>公开配方使用上游 Qwen4 NVFP4 目标权重和 DFlash2 草稿模型。NVFP4 权重为统一内存中的缓存和运行时留出空间，DFlash2 一次提出多个候选 token，由原生 SGLang 验证。<code>$qwen4-sglang-spark</code> 技能提供 Linux ARM64 原生启动、命令导出和可选 Docker 路线，均复用同一组配置。脚本逐次核对输入、512 输出和零缓存命中，并保存三个样本与中位数。公开配方已通过本地命令和模拟 API 检查，GB10 实机成绩有待复测。<a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark/tree/main/.agents/skills/qwen4-sglang-spark" rel="noopener">Codex 技能与复现手册</a></p>
+<h2>致谢与许可</h2>
+<p>感谢 Sparkles 作者与贡献者公开 GB10 推理引擎、部署说明和测量方法。仓库默认展示英文 README，并提供中文版。自编内容采用 MIT + NO CLAUDE（MITNC-1.0）源码公开许可证，各上游依赖适用自己的条款。<a href="https://github.com/devteapot/Sparkles" rel="noopener">Sparkles</a> · <a href="https://github.com/snailfrying-sxy/qwen4-sglang-spark/blob/main/LICENSE" rel="noopener">许可证</a></p>
 </div>
