@@ -584,7 +584,7 @@
     "source": "2020-03-08-chapter16-sort-algorithm.html",
     "date": "2020-03-08T04:58:38.000Z",
     "updated": "2020-03-13T06:24:11.097Z",
-    "description": "chapter16-sort-algorithm 排序类算法1.堆 快速选择1. Kth ElementLeetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839404142434445464…",
+    "description": "用堆、快速选择和桶排序解决第 k 大元素与频率排序问题，并用荷兰国旗问题演示原地三路划分。",
     "tags": [
       {
         "name": "algorithms",
@@ -608,7 +608,7 @@
     "source": "2020-03-04-chapter15-unionFindSets-algorithm.html",
     "date": "2020-03-04T04:52:21.000Z",
     "updated": "2020-03-04T07:31:17.534Z",
-    "description": "chapter15-unionFindSets-algorithm 并查集算法1234567891011121314151617181920# 并查集存储是一数组进行举例说明，限制：值不能够大于下标，切必须为数字# 对于不同的场景来说，以及不同的数据类型，你都可以利用字典这种数据结构进行范围# 数据…",
+    "description": "从 Quick Find 和 Quick Union 讲起，对比加权合并与路径压缩如何减少并查集的查找开销。",
     "tags": [
       {
         "name": "algorithms",
@@ -632,7 +632,7 @@
     "source": "2020-02-29-chapter14-linkedList-algorithm.html",
     "date": "2020-02-29T11:56:30.000Z",
     "updated": "2020-03-04T04:25:04.320Z",
-    "description": "chapter14-linkedList-algorithm 链表类算法1. 找出两个链表的交点Leetcode / 力扣 12345678910111213141516171819202122232425262728293031323334353637class ListNode: def __i…",
+    "description": "用 Python 练习链表的相交、反转、合并和删除，并分析回文判断与链表求和的常见写法。",
     "tags": [
       {
         "name": "algorithms",
@@ -656,7 +656,7 @@
     "source": "2020-02-28-chapter13-hashTable-algorithm.html",
     "date": "2020-02-28T12:09:47.000Z",
     "updated": "2020-03-04T04:25:14.503Z",
-    "description": "chapter13-hashTable-algorithm 哈希表算法1. 数组中两个数的和为给定值Leetcode / 力扣 12345678def twoSum(nums, target): nd = dict() for idx, n in enumerate(nums): if target…",
+    "description": "从两数之和、重复元素判断和最长连续序列入手，学习用哈希表查找数据，并尝试实现哈希集合。",
     "tags": [
       {
         "name": "algorithms",
@@ -680,7 +680,7 @@
     "source": "2020-02-28-chapter12-partition-algorithm.html",
     "date": "2020-02-28T08:02:16.000Z",
     "updated": "2020-02-29T11:56:53.703Z",
-    "description": "chapter12-partition-algorithm 分治算法1. 给表达式加括号Leetcode / 力扣 123456789101112131415161718192021222324252627282930313233def diffWaysToCompute(input): # 又题意…",
+    "description": "用给表达式加括号和生成不同二叉搜索树两个例子，练习如何拆分子问题并合并结果。",
     "tags": [
       {
         "name": "algorithms",
@@ -704,7 +704,7 @@
     "source": "2020-02-28-chapter11-search-algorithm.html",
     "date": "2020-02-28T07:30:41.000Z",
     "updated": "2020-02-28T07:49:35.396Z",
-    "description": "chapter11-search-algorithm 搜索类算法BFS1. 计算在网格中从原点到特定点的最短路径长度Leetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839404142434…",
+    "description": "用 Python 练习广度优先搜索、深度优先搜索和回溯，覆盖网格最短路径、连通分量、排列组合与 N 皇后。",
     "tags": [
       {
         "name": "algorithms",
@@ -728,7 +728,7 @@
     "source": "2020-02-25-chapter10-graph-algorithm.html",
     "date": "2020-02-25T05:43:56.000Z",
     "updated": "2020-02-25T11:26:55.343Z",
-    "description": "图算法二分图1. 判断是否为二分图Leetcode / 力扣 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859def isBipa…",
+    "description": "用二分图判定、课程安排和冗余连接三个问题，练习图着色、拓扑排序和并查集。",
     "tags": [
       {
         "name": "algorithms",
@@ -752,7 +752,7 @@
     "source": "2020-02-23-chapter9-tree-algorithm.html",
     "date": "2020-02-23T04:03:22.000Z",
     "updated": "2020-02-28T12:01:04.663Z",
-    "description": "chapter9-tree-algorithm 树算法递归1. 树的高度Leetcode / 力扣 12345678910111213141516171819class TreeNode: def __init__(self, x): self.val = x self.left = None se…",
+    "description": "从树高、平衡树和路径和等递归问题入手，练习层序与前中后序遍历，并学习二叉查找树和字典树。",
     "tags": [
       {
         "name": "algorithms",
@@ -776,7 +776,7 @@
     "source": "2020-02-22-chapter8-dual-pointer-algorithm.html",
     "date": "2020-02-22T09:38:11.000Z",
     "updated": "2020-02-22T14:39:41.625Z",
-    "description": "chapter8-dual-pointer-algorithm 双指针1. 有序数组的 Two SumLeetcode / 力扣 123456789101112131415161718192021222324252627282930313233343536373839def twoSum(): nu…",
+    "description": "用有序数组的两数之和、回文判断、数组归并和链表判环，练习左右指针与快慢指针的用法。",
     "tags": [
       {
         "name": "algorithms",
@@ -800,7 +800,7 @@
     "source": "2020-02-21-chapter7-greedy-algorithm.html",
     "date": "2020-02-21T09:08:13.000Z",
     "updated": "2020-02-22T14:40:17.643Z",
-    "description": "chapter7-greedy-algorithm 贪心思想1. 分配饼干Leetcode / 力扣 12345678910111213def findContentChildren(): g, s = [ 1, 2, 3 ], [ 1, 1 ] # 由题意 “目标是尽可能满足越多数量的孩子” # …",
+    "description": "用分配饼干、区间调度和股票买卖等例题，理解如何通过排序或局部选择构造贪心解法。",
     "tags": [
       {
         "name": "algorithms",
@@ -824,7 +824,7 @@
     "source": "2020-02-20-chapter6-stack-and-queue-algorithm.html",
     "date": "2020-02-20T10:07:32.000Z",
     "updated": "2020-02-21T08:47:43.358Z",
-    "description": "chapter6-stack-and-queue-algorithm栈和队列算法 1. 用栈实现队列Leetcode / 力扣 12345678910111213141516171819202122232425262728293031323334353637383940414243444546474…",
+    "description": "练习用栈和队列相互实现，了解最小值栈、括号匹配，以及如何用单调栈查找下一个更大的元素。",
     "tags": [
       {
         "name": "algorithms",
@@ -848,7 +848,7 @@
     "source": "2020-02-20-chapter5-bit-operation-algorithm.html",
     "date": "2020-02-20T04:18:58.000Z",
     "updated": "2020-02-21T09:06:26.629Z",
-    "description": "chapter5-bit-operation-algorith 位运算1.统计两个数的二进制表示有多少位不同123456789101112131415161718192021# 461. 汉明距离import mathdef hammingDistance(): x = 1; y = 4 # 1:(…",
+    "description": "以汉明距离、异或找单独出现的元素、比特翻转和整数加法为例，练习常见位运算。",
     "tags": [
       {
         "name": "algorithms",
@@ -872,7 +872,7 @@
     "source": "2020-02-19-chapter4-binary-search-algorithm.html",
     "date": "2020-02-19T11:07:15.000Z",
     "updated": "2020-07-20T02:04:32.677Z",
-    "description": "hapter4-binary-search-algorithm二分查找 普通二分与变种12345678910111213141516171819202122232425262728def binarySearch(): nums, key = [1,2,3,4,5], 3 def common():…",
+    "description": "从基本二分查找出发，练习在有序或旋转数组里定位边界，并用二分法求整数平方根。",
     "tags": [
       {
         "name": "algorithms",
@@ -896,7 +896,7 @@
     "source": "2020-02-19-chapter3-dynamic-algorithm.html",
     "date": "2020-02-19T05:36:43.000Z",
     "updated": "2020-02-19T11:17:54.160Z",
-    "description": "chapter3-dynamic-algorithm参考链接 斐波那契数列 爬楼梯123456789101112131415161718192021222324252627282930313233import sysimport mathimport functoolsdef climbStairs…",
+    "description": "从爬楼梯和矩阵路径入门，逐步练习最长递增子序列、背包、零钱兑换和编辑距离。",
     "tags": [
       {
         "name": "algorithms",
@@ -985,7 +985,7 @@
     "source": "2020-01-20-sparkml-151-classification-tree.html",
     "date": "2020-01-20T08:34:48.000Z",
     "updated": "2020-12-25T02:54:30.115Z",
-    "description": "<2> setRegParam()： 设置正则项的参数，控制损失函数与惩罚项的比例，防止整个训练过程过拟合，默认为0",
+    "description": "梳理早期 Spark ML 的分类示例，重点介绍逻辑回归的迭代次数、正则化和弹性网络参数。",
     "tags": [
       {
         "name": "algorithms",
@@ -1188,7 +1188,7 @@
     "source": "2019-11-05-linux菜鸟.html",
     "date": "2019-11-05T08:26:36.000Z",
     "updated": "2020-02-22T14:43:31.064Z",
-    "description": "更多示例：The Ultimate Tar Command Tutorial with 10 Practical Examples",
+    "description": "整理 Linux 常用命令，涵盖文件管理、压缩解包、文本搜索、进程查看和磁盘空间检查。",
     "tags": [],
     "categories": [
       {
@@ -1258,7 +1258,7 @@
     "source": "2019-10-30-chapter2-array-matrix-algorithm.html",
     "date": "2019-10-30T11:44:55.000Z",
     "updated": "2020-02-19T11:31:20.560Z",
-    "description": "chapter2_array_matrix_algorithm矩阵类算法 1. 把数组中的 0 移到末尾1234567891011def moveZeroes(): #遍历，数组，前面记住不为0的值，往依次迁移，遍历完数组，除记录不为0的数，直接填充为0 nums = [ 0, 1, 0, 3, 1…",
+    "description": "用移动零、有序矩阵搜索和寻找重复元素等例题，练习数组原地操作与二维矩阵遍历。",
     "tags": [
       {
         "name": "algorithms",

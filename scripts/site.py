@@ -68,8 +68,11 @@ def read_posts():
         prose = doc.xpath(".//text()[not(ancestor::pre or ancestor::code or ancestor::script or ancestor::style)]")
         math_delimiters = r"(?<!\\)(?:\$\$[\s\S]+?\$\$|\$[^$\n]+\$)"
         p["has_math"] = any(re.search(math_delimiters, part) and re.search(r"\\[a-zA-Z]+|[_^={}]|\$\$", part) for part in prose)
+        summary_text = " ".join(" ".join(prose).replace("[TOC]", "").split())
+        p["description"] = p["description"].strip() or summary_text[:150] or p["title"]
+        for gutter in doc.xpath('.//td[contains(concat(" ", normalize-space(@class), " "), " gutter ")]'):
+            gutter.drop_tree()
         p["text"] = " ".join(doc.text_content().replace("[TOC]", "").split())
-        p["description"] = p["description"].strip() or p["text"][:150]
         for key in ("tags", "categories"):
             for item in p[key]:
                 item["url"] = "/" + unquote(item["url"]).strip("/") + "/"
