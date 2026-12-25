@@ -28,7 +28,7 @@ MANIFEST = ROOT / "source" / "posts.json"
 TEMPLATE = ROOT / "themes" / "snail-life" / "layout.html"
 PAGE_SIZE = 5
 IMAGE = "/images/ridge.jpg"
-VERSION = "20261225"
+VERSION = "20261225.1"
 PROFILE_NOTE = "您心底所憧憬的事物，一定在某个维度发生。"
 
 def esc(value):

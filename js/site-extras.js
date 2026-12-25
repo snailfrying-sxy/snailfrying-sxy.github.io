@@ -124,7 +124,7 @@ function setupCompanion() {
     }
     if (frame) return;
     frame = document.createElement("iframe");
-    frame.src = "/live2dw/companion.html";
+    frame.src = "/live2dw/companion.html?v=2";
     frame.title = "Live2D 看板娘";
     frame.tabIndex = -1;
     frame.referrerPolicy = "no-referrer";
@@ -134,7 +134,7 @@ function setupCompanion() {
         frame?.remove();
         frame = undefined;
       }
-    }, 12000);
+    }, 60000);
   }
   function render() {
     const shown = choice === "on" || (choice !== "off" && wide.matches);

@@ -7,13 +7,13 @@
   sample.width = 48;
   sample.height = 96;
   const context = sample.getContext("2d", { willReadFrequently: true });
-  const deadline = performance.now() + 9000;
+  const deadline = performance.now() + 55000;
 
   function waitForFrame() {
     if (performance.now() > deadline) return;
     const canvas = document.querySelector("#live2dcanvas");
     if (!canvas) {
-      setTimeout(waitForFrame, 180);
+      setTimeout(waitForFrame, 400);
       return;
     }
     widget.captureFrame((frame) => {
@@ -25,7 +25,7 @@
         if (pixels.some((value, index) => index % 4 === 3 && value > 20)) {
           parent.postMessage("snail-companion-ready", location.origin);
         } else {
-          setTimeout(waitForFrame, 180);
+          setTimeout(waitForFrame, 400);
         }
       };
       image.src = frame;
